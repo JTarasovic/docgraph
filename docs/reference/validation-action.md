@@ -53,7 +53,7 @@ Three public composite actions support combined or separate installation and val
   bundled runtime, then validates. Set `install: false` to use tools already installed.
 
 The installers delegate download, verification, and extraction to the SHA-pinned
-`JTarasovic/download-verify-install` action. Docgraph supplies asset names,
+`JTarasovic/actions/download-verify-install` action. Docgraph supplies asset names,
 producer identity constraints, and environment registration. They support
 x86-64 GitHub-hosted Linux and Windows runners.
 Consumers need no Rust, mise, or docgraph source checkout.
