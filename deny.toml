@@ -1,6 +1,11 @@
 [graph]
 all-features = true
 
+[advisories]
+ignore = [
+  { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml, through serde_yaml_ng 0.10.0 (the latest): unmaintained, with no known vulnerability. Replacing the YAML crate is its own change." },
+]
+
 [licenses]
 allow = [
   "Apache-2.0",
