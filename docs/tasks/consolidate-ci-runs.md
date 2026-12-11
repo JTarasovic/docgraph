@@ -2,7 +2,7 @@
 
 id = "task:consolidate-ci-runs"
 type = "task"
-state = "in_progress"
+state = "done"
 
 [properties]
 title = "Consolidate short CI runs and add required checks"
