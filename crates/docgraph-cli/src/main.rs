@@ -1229,30 +1229,35 @@ fn refuse_ambiguous_config_directory(path: &Path) -> Result<(), CliError> {
     }
 }
 
+/// A normalized relative path as `project.toml` stores it: `/`-separated on every
+/// platform, since the file is committed and read on all of them.
+fn portable_path(path: &Path, label: &str) -> Result<String, CliError> {
+    let components = path
+        .components()
+        .map(|component| {
+            component
+                .as_os_str()
+                .to_str()
+                .ok_or_else(|| CliError::message(format!("{label} is not valid UTF-8")))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(components.join("/"))
+}
+
 fn minimal_project_source(
     name: &str,
     documents: &Path,
     instruction_targets: &[PathBuf],
     skill_targets: &[PathBuf],
 ) -> Result<String, CliError> {
-    let documents = documents
-        .to_str()
-        .ok_or_else(|| CliError::message("document root is not valid UTF-8"))?;
+    let documents = portable_path(documents, "document root")?;
     let mut targets = toml_edit::Array::new();
     for target in instruction_targets {
-        targets.push(
-            target
-                .to_str()
-                .ok_or_else(|| CliError::message("instruction target is not valid UTF-8"))?,
-        );
+        targets.push(portable_path(target, "instruction target")?);
     }
     let mut skills = toml_edit::Array::new();
     for target in skill_targets {
-        skills.push(
-            target
-                .to_str()
-                .ok_or_else(|| CliError::message("skill target is not valid UTF-8"))?,
-        );
+        skills.push(portable_path(target, "skill target")?);
     }
     Ok(format!(
         "schema_version = {SCHEMA_VERSION}\n\n[project]\nname = {}\n\n[documents]\nroot = {}\n\n[agent_instructions]\ntargets = {}\nskill_targets = {}\n",

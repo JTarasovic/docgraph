@@ -390,6 +390,44 @@ fn skill_targets_merge_their_configured_frontmatter() {
 }
 
 #[test]
+fn init_writes_forward_slash_paths_on_every_platform() {
+    let fixture = Fixture::git("init-portable-paths");
+    let init = fixture.run(&[
+        "init",
+        "--name",
+        "portable",
+        "--documents",
+        "notes/docs",
+        "--instruction-target",
+        "guides/AGENTS.md",
+        "--skill-target",
+        ".claude/skills/docgraph",
+    ]);
+    assert!(
+        init.status.success(),
+        "{}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    let project = fs::read_to_string(fixture.0.join(".docgraph/project.toml")).unwrap();
+    assert!(!project.contains('\\'), "{project}");
+    assert!(project.contains("root = \"notes/docs\""), "{project}");
+    assert!(
+        project.contains("targets = [\"guides/AGENTS.md\"]"),
+        "{project}"
+    );
+    assert!(
+        project.contains("skill_targets = [\".claude/skills/docgraph\"]"),
+        "{project}"
+    );
+    let again = fixture.run(&["init", "--skill-target", ".claude/skills/docgraph"]);
+    assert!(
+        again.status.success(),
+        "{}",
+        String::from_utf8_lossy(&again.stderr)
+    );
+}
+
+#[test]
 fn init_installs_only_explicit_skill_targets() {
     let none = Fixture::git("init-no-skills");
     fs::create_dir_all(none.0.join("skills/docgraph")).unwrap();
