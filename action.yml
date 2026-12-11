@@ -33,7 +33,7 @@ runs:
 
     - name: Install docgraph and its bundled runtime
       if: ${{ inputs.install != 'false' }}
-      uses: JTarasovic/docgraph/install@c7df5bdbc7fa157bd3006a0004d12d15bb1cb675 # verified installer
+      uses: JTarasovic/docgraph/install@4db13c5eef2405951f526eb82952f25a39eb6f12 # verified installer
       with:
         version: ${{ inputs.version || steps.released-docgraph.outputs.tag_name }}
         token: ${{ inputs.token }}
