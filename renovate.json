@@ -5,7 +5,9 @@
     "helpers:pinGitHubActionDigests",
     "group:allNonMajor"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "internalChecksFilter": "strict",
   "minimumReleaseAge": "3 days",
   "prConcurrentLimit": 3,
@@ -20,16 +22,46 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Treat 0.x crate minor updates as breaking, as Cargo's semver does",
+      "matchManagers": ["cargo"],
+      "matchCurrentVersion": "/^0\\./",
+      "matchUpdateTypes": ["minor"],
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Coordinate native runtime source updates and checksum regeneration",
-      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["souffle-lang/souffle", "microsoft/vcpkg", "lexxmark/winflexbison"],
       "groupName": "native logic runtime inputs",
       "dependencyDashboardApproval": true,
       "prBodyNotes": [
         "Rebuild both native runtime artifacts and update their release identity and producer commit in `install-runtime/action.yml` before merging."
       ]
+    },
+    {
+      "description": "cargo-dist generates release.yml, and `dist generate --check` rejects hand edits",
+      "matchFileNames": [".github/workflows/release.yml"],
+      "enabled": false
+    },
+    {
+      "description": "Bump cargo-dist's mise pin and dist-workspace.toml together; release.yml must be regenerated",
+      "matchDepNames": ["cargo:cargo-dist", "cargo-dist"],
+      "groupName": "cargo-dist",
+      "dependencyDashboardApproval": true,
+      "prBodyNotes": [
+        "Run `mise run release-check` after `dist generate`, and commit the regenerated `.github/workflows/release.yml` before merging; the `rust` job's `dist generate --check` fails otherwise."
+      ]
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the cargo-dist version that generates release.yml",
+      "managerFilePatterns": ["/^dist-workspace\\.toml$/"],
+      "matchStrings": ["cargo-dist-version = \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "cargo-dist",
+      "datasourceTemplate": "crate"
+    },
     {
       "customType": "regex",
       "description": "Track the Souffle revision used by native runtime builds",
