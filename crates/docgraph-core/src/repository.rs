@@ -135,6 +135,8 @@ mod tests {
                 "docgraph-repository-test-{}-{sequence}",
                 std::process::id()
             ));
+            // A reused process ID can name a directory an interrupted run left behind.
+            let _ = fs::remove_dir_all(&path);
             fs::create_dir_all(&path).unwrap();
             Self(path)
         }

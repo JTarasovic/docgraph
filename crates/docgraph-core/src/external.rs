@@ -1095,6 +1095,8 @@ mod tests {
             "docgraph-external-test-{}-{sequence}",
             std::process::id()
         ));
+        // A reused process ID can name a directory an interrupted run left behind.
+        let _ = std::fs::remove_dir_all(&root);
         let service =
             ExternalEntityService::new(ExternalEntityCache::new(root.join("external.sqlite")), 60);
         (root, service)
