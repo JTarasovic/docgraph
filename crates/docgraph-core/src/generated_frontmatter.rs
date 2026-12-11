@@ -125,6 +125,11 @@ impl GeneratedFrontmatterIndex {
         let expected = self.projection(document, newline);
         let replacement = if let Some(existing) = frontmatter.item(GENERATED) {
             validate_generated_item(existing)?;
+            // Agree with `check`: a current block is left byte-for-byte untouched.
+            if normalize_newlines(&render_generated_item(existing)) == normalize_newlines(&expected)
+            {
+                return Ok(source.to_owned());
+            }
             let mut document = frontmatter.to_mut();
             document.remove(GENERATED);
             let mut expected = projection_item(&expected);
@@ -148,7 +153,9 @@ impl GeneratedFrontmatterIndex {
             replacement.push_str(&expected);
             replacement
         };
-        let replacement = frame_content(&replacement, newline);
+        // toml_edit re-serializes authored lines with LF, so restore the source's
+        // line ending across the whole frontmatter rather than only the generated block.
+        let replacement = frame_content(&with_newline(&replacement, newline), newline);
         let mut output = source.to_owned();
         output.replace_range(frontmatter.content_span.bytes.clone(), &replacement);
         Ok(output)
@@ -273,6 +280,15 @@ fn normalize_newlines(value: &str) -> String {
     value.replace("\r\n", "\n")
 }
 
+fn with_newline(value: &str, newline: &str) -> String {
+    let normalized = normalize_newlines(value);
+    if newline == "\n" {
+        normalized
+    } else {
+        normalized.replace('\n', newline)
+    }
+}
+
 fn target_document(
     graph: &GraphIndex,
     entity_documents: &HashMap<&str, usize>,
@@ -317,9 +333,9 @@ mod tests {
     use crate::{DocumentNode, GraphIndex};
     use std::path::PathBuf;
 
-    #[test]
-    fn sync_is_idempotent_and_preserves_authored_frontmatter() {
-        let source = "+++\nid = \"task:1\"\ntype = \"task\"\nowner = \"me\"\n\n[[relations]]\ntype = \"implements\"\ntarget = \"spec:1\"\n+++\n# Task\n";
+    const SOURCE: &str = "+++\nid = \"task:1\"\ntype = \"task\"\nowner = \"me\"\n\n[[relations]]\ntype = \"implements\"\ntarget = \"spec:1\"\n+++\n# Task\n";
+
+    fn fixture() -> (GraphIndex, RepositoryConfig) {
         let graph = GraphIndex {
             documents: vec![DocumentNode {
                 path: PathBuf::from("docs/task.md"),
@@ -363,6 +379,21 @@ mod tests {
             commands: Default::default(),
             logic: None,
         };
+        (graph, config)
+    }
+
+    fn crlf(value: &str) -> String {
+        value.replace("\r\n", "\n").replace('\n', "\r\n")
+    }
+
+    fn has_bare_lf(value: &str) -> bool {
+        value.replace("\r\n", "").contains('\n')
+    }
+
+    #[test]
+    fn sync_is_idempotent_and_preserves_authored_frontmatter() {
+        let source = SOURCE;
+        let (graph, config) = fixture();
         let once = sync_generated_frontmatter(source, &graph, &config, 0).unwrap();
         let twice = sync_generated_frontmatter(&once, &graph, &config, 0).unwrap();
         let expected = GeneratedFrontmatterIndex::new(&graph, &config).projection(0, "\n");
@@ -373,6 +404,45 @@ mod tests {
         assert!(once.contains("owner = \"me\""));
         assert!(once.contains("[docgraph_generated]\nschema_version = 1\n"));
         assert!(!once.contains("# docgraph:generated"));
+    }
+
+    #[test]
+    fn sync_leaves_a_current_crlf_document_untouched() {
+        let (graph, config) = fixture();
+        let current = crlf(&sync_generated_frontmatter(SOURCE, &graph, &config, 0).unwrap());
+        assert_eq!(
+            sync_generated_frontmatter(&current, &graph, &config, 0).unwrap(),
+            current
+        );
+    }
+
+    #[test]
+    fn sync_adds_a_missing_block_with_crlf_line_endings() {
+        let (graph, config) = fixture();
+        let synced = sync_generated_frontmatter(&crlf(SOURCE), &graph, &config, 0).unwrap();
+        assert!(!has_bare_lf(&synced), "mixed line endings: {synced:?}");
+        assert!(synced.contains("[docgraph_generated]\r\nschema_version = 1\r\n"));
+        assert_eq!(
+            sync_generated_frontmatter(&synced, &graph, &config, 0).unwrap(),
+            synced
+        );
+    }
+
+    #[test]
+    fn sync_replaces_a_stale_block_with_crlf_line_endings() {
+        let (graph, config) = fixture();
+        let stale = crlf(&SOURCE.replace(
+            "target = \"spec:1\"\n+++",
+            "target = \"spec:1\"\n\n[docgraph_generated]\nschema_version = 1\n+++",
+        ));
+        let synced = sync_generated_frontmatter(&stale, &graph, &config, 0).unwrap();
+        assert!(!has_bare_lf(&synced), "mixed line endings: {synced:?}");
+        assert!(synced.contains("owner = \"me\"\r\n"));
+        assert!(synced.contains("predicate = \"supports\"\r\ntarget = \"docs/task.md\"\r\n"));
+        assert_eq!(
+            sync_generated_frontmatter(&synced, &graph, &config, 0).unwrap(),
+            synced
+        );
     }
 
     #[test]
