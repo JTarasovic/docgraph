@@ -9,7 +9,8 @@ use docgraph_core::{
     PortableSkillStatus, ProjectConfig, PropertyConfig, PropertyType, QueryValueType,
     RelationOrigin, Repository, RepositoryConfig, SCHEMA_VERSION, ScalarValue, SemanticChange,
     SemanticChangeReviewer, SemanticSearchHit, SemanticSearchMode, SemanticSearchResult,
-    SemanticSection, TraversalDirection, ValidationConfig, Validator, validate_skill_targets,
+    SemanticSection, SkillTarget, TraversalDirection, ValidationConfig, Validator,
+    validate_skill_targets,
 };
 use docgraph_logic::{QueryEngine, QueryValue};
 use serde::Deserialize;
@@ -942,7 +943,12 @@ fn initialize(
             ));
         }
         if !requested_skill_targets.is_empty()
-            && requested_skill_targets != config.project.agent_instructions.skill_targets
+            && !requested_skill_targets.iter().eq(config
+                .project
+                .agent_instructions
+                .skill_targets
+                .iter()
+                .map(|target| &target.path))
         {
             return Err(CliError::message(
                 "existing skill targets differ from --skill-target values",
@@ -981,7 +987,10 @@ fn initialize(
                 frontmatter: FrontmatterConfig::default(),
                 agent_instructions: AgentInstructionsConfig {
                     targets: instruction_targets,
-                    skill_targets: requested_skill_targets,
+                    skill_targets: requested_skill_targets
+                        .into_iter()
+                        .map(SkillTarget::from)
+                        .collect(),
                 },
                 validation: ValidationConfig::default(),
                 references: Vec::new(),
@@ -1844,7 +1853,7 @@ fn complete_description_json(config: &RepositoryConfig) -> JsonValue {
             },
             "agent_instructions": {
                 "targets": config.project.agent_instructions.targets.iter().map(|target| json_path(target)).collect::<Vec<_>>(),
-                "skill_targets": config.project.agent_instructions.skill_targets.iter().map(|target| json_path(target)).collect::<Vec<_>>(),
+                "skill_targets": config.project.agent_instructions.skill_targets.iter().map(skill_target_json).collect::<Vec<_>>(),
             },
             "validation": {
                 "broken_internal_links": severity_name(config.project.validation.broken_internal_links),
@@ -3201,6 +3210,16 @@ fn node_name(graph: &GraphIndex, node: &GraphNode) -> String {
                 },
             )
         }
+    }
+}
+
+/// A bare path, or `{path, frontmatter}` when the target configures frontmatter,
+/// as `project.toml` spells it.
+fn skill_target_json(target: &SkillTarget) -> JsonValue {
+    if target.frontmatter.is_empty() {
+        json!(json_path(&target.path))
+    } else {
+        json!({ "path": json_path(&target.path), "frontmatter": target.frontmatter })
     }
 }
 

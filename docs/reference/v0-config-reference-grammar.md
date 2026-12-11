@@ -1444,6 +1444,30 @@ Configured targets are real directories; docgraph refuses targets that pass thro
 symlink. Duplicate or nested skill targets are invalid. Consumers manage any
 additional links or copies themselves.
 
+An entry may instead be a table, so one installed copy can carry agent-specific
+`SKILL.md` frontmatter:
+
+```toml
+[agent_instructions]
+skill_targets = [
+  ".agents/skills/docgraph",
+  { path = ".claude/skills/docgraph", frontmatter = { model = "haiku", user-invocable = false } },
+]
+```
+
+`frontmatter` values are strings, booleans, integers, finite floats, or lists of
+strings; keys use ASCII letters, digits, `_`, and `-`. `name` and `description` are
+reserved: the canonical bundle defines them and agents discover the skill by them.
+docgraph appends the configured keys, in key order, after the bundle's own
+frontmatter and writes each value as JSON, which YAML reads as the same scalar or
+flow sequence. `instructions check` and `sync` compare the target's `SKILL.md`
+against that merged file, so the configured keys are current, and a hand edit to
+them is reported as `modified` and replaced by the next `sync`. The other bundle
+files are identical across targets. `docgraph init --skill-target` writes bare paths;
+add frontmatter by editing `project.toml`. `describe --all --json` reports each entry
+as `project.toml` spells it: a path string, or an object with `path` and
+`frontmatter`.
+
 Each installed bundle's `skill.toml` records `schema_version`, `contract_version`,
 the exact compatible `cli_version`, and the managed payload filenames. The CLI
 embeds that canonical payload. `instructions check` reports each configured bundle as

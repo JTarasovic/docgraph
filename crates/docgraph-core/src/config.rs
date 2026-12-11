@@ -42,12 +42,17 @@ impl RepositoryConfig {
         let logic = read_optional_text(&logic_path)?;
         validate_embedding_config(&project_path, project_file.embeddings.as_ref())?;
         validate_external_entities_config(&project_path, &project_file.external_entities)?;
-        validate_skill_targets(&project_file.agent_instructions.skill_targets).map_err(
-            |message| ConfigLoadError::Invalid {
+        let skill_targets = &project_file.agent_instructions.skill_targets;
+        let skill_paths: Vec<_> = skill_targets
+            .iter()
+            .map(|target| target.path.clone())
+            .collect();
+        validate_skill_targets(&skill_paths)
+            .and_then(|()| validate_skill_frontmatter(skill_targets))
+            .map_err(|message| ConfigLoadError::Invalid {
                 path: project_path.clone(),
                 message,
-            },
-        )?;
+            })?;
 
         Ok(Self {
             project: ProjectConfig {
@@ -279,7 +284,96 @@ impl Default for FrontmatterConfig {
 #[serde(default, deny_unknown_fields)]
 pub struct AgentInstructionsConfig {
     pub targets: Vec<PathBuf>,
-    pub skill_targets: Vec<PathBuf>,
+    pub skill_targets: Vec<SkillTarget>,
+}
+
+/// One `[agent_instructions].skill_targets` entry: a bare path, or a table whose
+/// `frontmatter` adds keys to that copy's `SKILL.md`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SkillTarget {
+    pub path: PathBuf,
+    pub frontmatter: BTreeMap<String, SkillFrontmatterValue>,
+}
+
+impl From<PathBuf> for SkillTarget {
+    fn from(path: PathBuf) -> Self {
+        Self {
+            path,
+            frontmatter: BTreeMap::new(),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for SkillTarget {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Table {
+            path: PathBuf,
+            #[serde(default)]
+            frontmatter: BTreeMap<String, SkillFrontmatterValue>,
+        }
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Entry {
+            Path(PathBuf),
+            Table(Table),
+        }
+        match Entry::deserialize(deserializer).map_err(|_| {
+            de::Error::custom(
+                "a skill target is a path or a table with `path` and optional `frontmatter` \
+                 (strings, booleans, numbers, or lists of strings)",
+            )
+        })? {
+            Entry::Path(path) => Ok(path.into()),
+            Entry::Table(Table { path, frontmatter }) => Ok(Self { path, frontmatter }),
+        }
+    }
+}
+
+/// A value docgraph writes into an installed `SKILL.md`'s YAML frontmatter.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum SkillFrontmatterValue {
+    Boolean(bool),
+    Integer(i64),
+    Float(f64),
+    String(String),
+    List(Vec<String>),
+}
+
+/// Keys docgraph's own `SKILL.md` frontmatter defines; agents discover the skill by them.
+const RESERVED_SKILL_FRONTMATTER_KEYS: &[&str] = &["name", "description"];
+
+pub fn validate_skill_frontmatter(targets: &[SkillTarget]) -> Result<(), String> {
+    for target in targets {
+        for (key, value) in &target.frontmatter {
+            let path = target.path.display();
+            if key.is_empty()
+                || !key
+                    .chars()
+                    .all(|character| character.is_ascii_alphanumeric() || "_-".contains(character))
+            {
+                return Err(format!(
+                    "skill target {path} frontmatter key {key:?} must use only ASCII letters, digits, `_`, and `-`"
+                ));
+            }
+            if RESERVED_SKILL_FRONTMATTER_KEYS.contains(&key.as_str()) {
+                return Err(format!(
+                    "skill target {path} cannot set frontmatter key {key:?}; docgraph's skill defines it"
+                ));
+            }
+            if matches!(value, SkillFrontmatterValue::Float(number) if !number.is_finite()) {
+                return Err(format!(
+                    "skill target {path} frontmatter key {key:?} must be a finite number"
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 impl Default for AgentInstructionsConfig {
@@ -1006,6 +1100,79 @@ description = "Work is complete"
             config.project.agent_instructions.targets,
             [PathBuf::from("AGENTS.md"), PathBuf::from("CLAUDE.md")]
         );
+    }
+
+    #[test]
+    fn skill_targets_are_paths_or_tables_with_frontmatter() {
+        let fixture = Fixture::new();
+        let project = |targets: &str| {
+            format!(
+                "schema_version = 1\n[project]\nname = \"example\"\n[documents]\nroot = \"docs\"\n[agent_instructions]\nskill_targets = {targets}\n"
+            )
+        };
+        fixture.write(
+            "project.toml",
+            &project(
+                r#"[".agents/skills/docgraph", { path = ".claude/skills/docgraph", frontmatter = { model = "haiku", user-invocable = false, effort = 2, temperature = 0.5, tools = ["Bash", "Read"] } }]"#,
+            ),
+        );
+        let targets = fixture
+            .load()
+            .unwrap()
+            .project
+            .agent_instructions
+            .skill_targets;
+        assert_eq!(
+            targets[0],
+            SkillTarget::from(PathBuf::from(".agents/skills/docgraph"))
+        );
+        assert_eq!(targets[1].path, PathBuf::from(".claude/skills/docgraph"));
+        assert_eq!(
+            targets[1].frontmatter.get("model"),
+            Some(&SkillFrontmatterValue::String("haiku".to_owned()))
+        );
+        assert_eq!(
+            targets[1].frontmatter.get("user-invocable"),
+            Some(&SkillFrontmatterValue::Boolean(false))
+        );
+        assert_eq!(
+            targets[1].frontmatter.get("effort"),
+            Some(&SkillFrontmatterValue::Integer(2))
+        );
+        assert_eq!(
+            targets[1].frontmatter.get("tools"),
+            Some(&SkillFrontmatterValue::List(vec![
+                "Bash".to_owned(),
+                "Read".to_owned()
+            ]))
+        );
+
+        for (targets, message) in [
+            (
+                r#"[{ path = "skills/docgraph", frontmatter = { name = "other" } }]"#,
+                "cannot set frontmatter key \"name\"",
+            ),
+            (
+                r#"[{ path = "skills/docgraph", frontmatter = { "bad key" = "x" } }]"#,
+                "must use only ASCII letters",
+            ),
+            (
+                r#"[{ path = "skills/docgraph", frontmatter = { limit = nan } }]"#,
+                "must be a finite number",
+            ),
+            (
+                r#"[{ path = "skills/docgraph", frontmatter = { nested = { a = 1 } } }]"#,
+                "a skill target is a path or a table",
+            ),
+            (
+                r#"[{ path = "skills/docgraph", model = "haiku" }]"#,
+                "a skill target is a path or a table",
+            ),
+        ] {
+            fixture.write("project.toml", &project(targets));
+            let error = fixture.load().unwrap_err().to_string();
+            assert!(error.contains(message), "{targets}: {error}");
+        }
     }
 
     #[test]
