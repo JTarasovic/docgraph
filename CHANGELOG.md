@@ -7,6 +7,35 @@ All notable changes to docgraph are documented here. The format follows
 ## [Unreleased]
 
 <!-- git-cliff: end of header -->
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- Added `SKILL.md` discovery metadata to the portable agent skill, and generated
+  instructions now refer to the skill by name and point at `docgraph describe --all`
+  for the live predicate inventory (#49).
+
+### Changed
+
+- **Breaking:** installing the portable skill is now opt-in. `docgraph init` accepts
+  repeatable `--skill-target <path>` options, recorded as
+  `[agent_instructions].skill_targets`; with no targets, `instructions sync` and
+  `instructions check` no longer manage a `skills/docgraph` bundle. Existing bundle
+  files are left in place. Duplicate, nested, and symlinked targets are refused (#49).
+- The installation actions now use `download-verify-install` from the shared
+  `JTarasovic/actions` repository (#57).
+- Updated dependencies to clear security advisories, including rusqlite 0.41 for the
+  bundled SQLite fix in RUSTSEC-2026-0459 and rustls 0.23.48 (#58).
+
+### Fixed
+
+- `docgraph frontmatter sync` no longer rewrites documents whose generated block is
+  already current, and keeps CRLF documents CRLF instead of mixing line endings. On
+  Windows checkouts this previously produced large whitespace-only diffs (#52, #59).
+- The validation action now installs on the current Windows runner images. It pinned
+  an installer that fell back to Git Bash's GNU tar when `unzip` was missing, failing
+  with `tar: Cannot connect to D: resolve failed` (#60).
+
 ## [0.5.1] - 2026-09-16
 
 ### Fixed
@@ -100,7 +129,8 @@ All notable changes to docgraph are documented here. The format follows
 - Published the first docgraph CLI with graph validation, querying, managed mutations,
   and native Windows and Linux release bundles.
 
-[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.5.1..HEAD
+[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.6.0..HEAD
+[0.6.0]: https://github.com/JTarasovic/docgraph/compare/v0.5.1..v0.6.0
 [0.5.1]: https://github.com/JTarasovic/docgraph/compare/v0.5.0..v0.5.1
 [0.5.0]: https://github.com/JTarasovic/docgraph/compare/v0.4.1..v0.5.0
 [0.4.1]: https://github.com/JTarasovic/docgraph/compare/v0.4.0..v0.4.1
