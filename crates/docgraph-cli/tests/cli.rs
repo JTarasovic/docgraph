@@ -197,6 +197,70 @@ fn init_previews_bootstraps_and_is_idempotent() {
     assert_eq!(fs::read_to_string(&agents).unwrap(), agents_after);
 }
 
+fn git(directory: &Path, arguments: &[&str]) {
+    let output = Command::new("git")
+        .current_dir(directory)
+        .args(arguments)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "git {arguments:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+fn initialized_project_name(directory: &Path) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_docgraph"))
+        .current_dir(directory)
+        .arg("init")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let project = fs::read_to_string(directory.join(".docgraph/project.toml")).unwrap();
+    let project: toml_edit::DocumentMut = project.parse().unwrap();
+    project["project"]["name"].as_str().unwrap().to_owned()
+}
+
+#[test]
+fn init_names_the_project_after_the_repository_not_the_worktree() {
+    let remote = Fixture::git("init-remote");
+    git(
+        &remote.0,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://example.invalid/acme/widget.git",
+        ],
+    );
+    assert_eq!(initialized_project_name(&remote.0), "widget");
+
+    let linked = Fixture::git("init-linked");
+    fs::write(linked.0.join("README.md"), "# Linked\n").unwrap();
+    commit_fixture(&linked);
+    git(
+        &linked.0,
+        &[
+            "worktree",
+            "add",
+            "--quiet",
+            "-b",
+            "feature",
+            "worktrees/feature-label",
+        ],
+    );
+    let expected = linked.0.file_name().unwrap().to_string_lossy().into_owned();
+    assert_eq!(
+        initialized_project_name(&linked.0.join("worktrees/feature-label")),
+        expected
+    );
+}
+
 #[test]
 fn init_refuses_ambiguous_or_conflicting_existing_configuration() {
     let ambiguous = Fixture::git("init-ambiguous");
