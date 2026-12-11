@@ -30,10 +30,11 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Coordinate native runtime source updates and checksum regeneration",
+      "description": "Coordinate native runtime source updates and checksum regeneration. Git revisions have no release timestamp, so the release-age gate would hold them forever; dashboard approval is the gate instead.",
       "matchDepNames": ["souffle-lang/souffle", "microsoft/vcpkg", "lexxmark/winflexbison"],
       "groupName": "native logic runtime inputs",
       "dependencyDashboardApproval": true,
+      "minimumReleaseAge": null,
       "prBodyNotes": [
         "Rebuild both native runtime artifacts and update their release identity and producer commit in `install-runtime/action.yml` before merging."
       ]
