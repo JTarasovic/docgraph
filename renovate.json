@@ -22,6 +22,11 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "JTarasovic/actions is the maintainer's own repository, released by its CI after its tests pass; the release-age wait guards against compromised third-party releases and only delays these",
+      "matchPackageNames": ["JTarasovic/actions"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "Treat 0.x crate minor updates as breaking, as Cargo's semver does",
       "matchManagers": ["cargo"],
       "matchCurrentVersion": "/^0\\./",

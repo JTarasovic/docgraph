@@ -52,8 +52,10 @@ branch), which lists every branch Renovate would open without writing anything.
 Non-major updates are grouped to avoid one pull request per package. Major
 updates require Dependency Dashboard approval, and so do minor updates of 0.x
 crates, which Cargo's semver treats as breaking. Updates wait three days after a
-release where the datasource exposes a release timestamp; periodic lockfile
-maintenance catches transitive Cargo changes.
+release where the datasource exposes a release timestamp, except
+`JTarasovic/actions`: the maintainer's own shared actions, released by their own CI,
+are taken as soon as they are published. Periodic lockfile maintenance catches
+transitive Cargo changes.
 
 GitHub Actions remain pinned to full commit digests with readable version
 comments. Renovate updates the digest and comment together, and trusts the comment
