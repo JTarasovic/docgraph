@@ -32,14 +32,40 @@ Renovate is the repository's single dependency-update path. Its root
 digest-pinned GitHub Actions, pinned mise tools, and the source revisions used to
 build the native logic-runtime companion.
 
+<a id="s-KTM6T391Q5"></a>
+## Where Renovate runs
+
+Renovate runs as the Mend Renovate Community Cloud GitHub App, installed for this
+repository only. The app reads `renovate.json` from `main`, rescans on Mend's free
+schedule (about every four hours), and maintains the Dependency Dashboard issue,
+where approval-gated updates wait. Its commits are signed and its pull requests
+trigger the normal checks, so they satisfy the `main` ruleset without bypasses.
+
+Before changing `renovate.json`, run `renovate-config-validator --strict`. For a
+change to managers or package rules, also preview it with a Renovate dry run
+(`renovate --platform=github --dry-run=full`, configured to read the change's
+branch), which lists every branch Renovate would open without writing anything.
+
+<a id="s-NRX8TB97RG"></a>
+## Update policy
+
 Non-major updates are grouped to avoid one pull request per package. Major
-updates require Dependency Dashboard approval. Updates wait three days after a
+updates require Dependency Dashboard approval, and so do minor updates of 0.x
+crates, which Cargo's semver treats as breaking. Updates wait three days after a
 release where the datasource exposes a release timestamp; periodic lockfile
 maintenance catches transitive Cargo changes.
 
 GitHub Actions remain pinned to full commit digests with readable version
-comments. Renovate updates the digest and comment together. Do not replace those
-pins with floating tags.
+comments. Renovate updates the digest and comment together, and trusts the comment
+as the pin's version, so a wrong comment turns into a wrong update. zizmor's
+`ref-version-mismatch` audit, run by `mise run workflow-lint` and the quality gate,
+rejects a comment that does not match its digest. Do not replace those pins with
+floating tags.
+
+Renovate leaves `.github/workflows/release.yml` alone because cargo-dist generates
+it. A cargo-dist update is approval-gated and bumps the `mise.toml` pin and
+`dist-workspace.toml` together; before merging it, run `dist generate`, commit the
+regenerated workflow, and confirm `mise run release-check` passes.
 
 Native runtime changes are approval-gated and grouped because a source update is
 not complete by itself. Before merging such a pull request:
