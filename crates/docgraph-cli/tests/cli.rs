@@ -15,6 +15,8 @@ impl Fixture {
             "docgraph-cli-{name}-{}-{sequence}",
             std::process::id()
         ));
+        // A reused process ID can name a directory an interrupted run left behind.
+        let _ = fs::remove_dir_all(&target);
         fs::create_dir_all(&target).unwrap();
         let output = Command::new("git")
             .current_dir(&target)
@@ -35,6 +37,8 @@ impl Fixture {
             "docgraph-cli-{name}-{}-{sequence}",
             std::process::id()
         ));
+        // A reused process ID can name a directory an interrupted run left behind.
+        let _ = fs::remove_dir_all(&target);
         let source = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
             .join("fixtures")

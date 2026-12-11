@@ -405,6 +405,8 @@ mod tests {
                 "docgraph-corpus-test-{}-{sequence}",
                 std::process::id()
             ));
+            // A reused process ID can name a directory an interrupted run left behind.
+            let _ = fs::remove_dir_all(&root);
             fs::create_dir_all(root.join(".git")).unwrap();
             fs::create_dir_all(root.join(".docgraph")).unwrap();
             fs::create_dir_all(root.join("docs/generated")).unwrap();
