@@ -19,6 +19,9 @@ cargo-binstall = "1.20.0"
 "cargo:cargo-auditable" = { version = "0.7.5", depends = ["cargo-binstall", "rust"] }
 "cargo:cargo-cyclonedx" = { version = "0.5.5", depends = ["cargo-binstall", "rust"] }
 "cargo:committed" = { version = "1.1.11", depends = ["cargo-binstall", "rust"] }
+# Same versions as the shared lint workflow that quality-gate.yml calls.
+actionlint = "1.7.12"
+zizmor = "1.33.1"
 
 [tasks.fmt]
 description = "Check Rust formatting"
@@ -65,7 +68,14 @@ description = "Prepare the host runtime and run every required check"
 run = [
     { task = "logic-runtime-fetch" },
     { task = "check" },
+    { task = "workflow-lint" },
 ]
+
+[tasks.workflow-lint]
+description = "Lint the workflows and actions as quality-gate.yml does"
+# zizmor's online audits, including ref-version-mismatch, need a GitHub token.
+env = { GH_TOKEN = "{{ exec(command='gh auth token') }}" }
+run = ["actionlint", "zizmor ."]
 
 [tasks.windows-e2e]
 description = "Run the shared test suite against the Windows runtime"

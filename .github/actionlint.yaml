@@ -1,0 +1,7 @@
+# actionlint runs in quality-gate.yml's `workflows` job and in `mise run workflow-lint`.
+paths:
+  # cargo-dist generates release.yml, and `dist generate --check` rejects hand edits.
+  # Its findings are fixed through dist-workspace.toml or upstream in cargo-dist.
+  .github/workflows/release.yml:
+    ignore:
+      - ".+"

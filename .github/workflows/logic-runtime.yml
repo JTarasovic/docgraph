@@ -57,7 +57,7 @@ jobs:
           subject-path: target/logic-runtime/linux-x86_64/docgraph-logic-runtime
 
       - name: Upload runtime
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v8.0.1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: logic-runtime-linux-x86_64
           path: target/logic-runtime/linux-x86_64
@@ -97,7 +97,7 @@ jobs:
           subject-path: target/logic-runtime/windows-x86_64/docgraph-logic-runtime.exe
 
       - name: Upload runtime
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v8.0.1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: logic-runtime-windows-x86_64
           path: target/logic-runtime/windows-x86_64
@@ -159,6 +159,7 @@ jobs:
         env:
           SYFT_CHECK_FOR_APP_UPDATE: "false"
           SYFT_FILE_METADATA_SELECTION: all
+          SYFT: ${{ steps.syft.outputs.cmd }}
         run: |
           set -euo pipefail
           identity="${SOUFFLE_REVISION:0:8}-${GITHUB_SHA:0:8}"
@@ -168,7 +169,7 @@ jobs:
             if [[ $platform == windows ]]; then
               extension=zip
             fi
-            "${{ steps.syft.outputs.cmd }}" scan "dir:target/logic-runtime/package/$name" \
+            "$SYFT" scan "dir:target/logic-runtime/package/$name" \
               --source-name "$name" \
               --source-version "$SOUFFLE_REVISION" \
               --output "cyclonedx-json=target/logic-runtime/release/$name.$extension.cdx.json"
@@ -191,7 +192,7 @@ jobs:
           for artifact in "${expected[@]}"; do
             test -s "$release_root/$artifact"
           done
-          (cd "$release_root" && sha256sum --check --strict *.sha256)
+          (cd "$release_root" && sha256sum --check --strict ./*.sha256)
           jq --exit-status . "$release_root"/*.cdx.json >/dev/null
           test "$(find "$release_root" -maxdepth 1 -type f | wc -l)" -eq "${#expected[@]}"
 
