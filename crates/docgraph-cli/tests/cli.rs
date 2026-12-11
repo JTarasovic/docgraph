@@ -320,6 +320,76 @@ fn init_adopts_existing_configuration_without_rewriting_it() {
 }
 
 #[test]
+fn skill_targets_merge_their_configured_frontmatter() {
+    let fixture = Fixture::git("skill-frontmatter");
+    let init = fixture.run(&[
+        "init",
+        "--skill-target",
+        ".claude/skills/docgraph",
+        "--skill-target",
+        ".agents/skills/docgraph",
+    ]);
+    assert!(
+        init.status.success(),
+        "{}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    let project_path = fixture.0.join(".docgraph/project.toml");
+    let project = fs::read_to_string(&project_path).unwrap();
+    let (head, _) = project.split_once("skill_targets = ").unwrap();
+    fs::write(
+        &project_path,
+        format!(
+            "{head}skill_targets = [{{ path = \".claude/skills/docgraph\", frontmatter = {{ model = \"haiku\", user-invocable = false }} }}, \".agents/skills/docgraph\"]\n"
+        ),
+    )
+    .unwrap();
+
+    let check: Value =
+        serde_json::from_slice(&fixture.run(&["--json", "instructions", "check"]).stdout).unwrap();
+    assert_eq!(check["skills"][0]["status"], "modified");
+    assert_eq!(check["skills"][1]["status"], "current");
+
+    let sync = fixture.run(&["instructions", "sync"]);
+    assert!(
+        sync.status.success(),
+        "{}",
+        String::from_utf8_lossy(&sync.stderr)
+    );
+    let claude = fs::read_to_string(fixture.0.join(".claude/skills/docgraph/SKILL.md")).unwrap();
+    let frontmatter = claude.split("\n---\n").next().unwrap();
+    assert!(frontmatter.starts_with("---\nname: docgraph\ndescription: "));
+    assert!(frontmatter.ends_with("\nmodel: \"haiku\"\nuser-invocable: false"));
+    let agents = fs::read_to_string(fixture.0.join(".agents/skills/docgraph/SKILL.md")).unwrap();
+    assert!(!agents.contains("model:"));
+    assert_eq!(
+        claude.split_once("\n---\n").unwrap().1,
+        agents.split_once("\n---\n").unwrap().1
+    );
+
+    let check = fixture.run(&["--json", "instructions", "check"]);
+    assert!(check.status.success());
+    let describe: Value =
+        serde_json::from_slice(&fixture.run(&["--json", "describe", "--all"]).stdout).unwrap();
+    assert_eq!(
+        describe["project"]["agent_instructions"]["skill_targets"],
+        serde_json::json!([
+            {
+                "path": ".claude/skills/docgraph",
+                "frontmatter": { "model": "haiku", "user-invocable": false }
+            },
+            ".agents/skills/docgraph"
+        ])
+    );
+
+    let edited = claude.replace("model: \"haiku\"", "model: \"opus\"");
+    fs::write(fixture.0.join(".claude/skills/docgraph/SKILL.md"), edited).unwrap();
+    let check: Value =
+        serde_json::from_slice(&fixture.run(&["--json", "instructions", "check"]).stdout).unwrap();
+    assert_eq!(check["skills"][0]["status"], "modified");
+}
+
+#[test]
 fn init_installs_only_explicit_skill_targets() {
     let none = Fixture::git("init-no-skills");
     fs::create_dir_all(none.0.join("skills/docgraph")).unwrap();

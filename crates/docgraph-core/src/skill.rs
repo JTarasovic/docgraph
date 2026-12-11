@@ -1,4 +1,4 @@
-use crate::{DerivedState, Repository, state::StateLock};
+use crate::{DerivedState, Repository, SkillTarget, state::StateLock};
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -72,13 +72,13 @@ pub struct PortableSkillChange {
 pub struct PortableSkillService<'a> {
     repository: &'a Repository,
     state: DerivedState,
-    targets: &'a [PathBuf],
+    targets: &'a [SkillTarget],
 }
 
 impl<'a> PortableSkillService<'a> {
     pub fn new(
         repository: &'a Repository,
-        targets: &'a [PathBuf],
+        targets: &'a [SkillTarget],
     ) -> Result<Self, PortableSkillError> {
         let state = DerivedState::discover(repository)
             .map_err(|error| PortableSkillError::State(error.to_string()))?;
@@ -92,12 +92,15 @@ impl<'a> PortableSkillService<'a> {
     pub fn check(&self) -> Result<Vec<(PathBuf, PortableSkillStatus)>, PortableSkillError> {
         self.targets
             .iter()
-            .map(|target| Ok((target.clone(), self.check_target(target)?)))
+            .map(|target| Ok((target.path.clone(), self.check_target(target)?)))
             .collect()
     }
 
-    fn check_target(&self, target: &Path) -> Result<PortableSkillStatus, PortableSkillError> {
-        let manifest_path = self.skill_path(target)?.join("skill.toml");
+    fn check_target(
+        &self,
+        target: &SkillTarget,
+    ) -> Result<PortableSkillStatus, PortableSkillError> {
+        let manifest_path = self.skill_path(&target.path)?.join("skill.toml");
         let manifest = match fs::read_to_string(&manifest_path) {
             Ok(source) => source,
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
@@ -110,10 +113,10 @@ impl<'a> PortableSkillService<'a> {
         }
 
         let mut modified = false;
-        for (name, intended) in MANAGED_FILES {
-            let path = self.skill_path(target)?.join(name);
+        for (name, embedded) in MANAGED_FILES {
+            let path = self.skill_path(&target.path)?.join(name);
             match fs::read_to_string(&path) {
-                Ok(source) if normalized(&source) == normalized(intended) => {}
+                Ok(source) if normalized(&source) == intended_file(name, embedded, target) => {}
                 Ok(_) => modified = true,
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {
                     return Ok(PortableSkillStatus::Missing);
@@ -132,16 +135,16 @@ impl<'a> PortableSkillService<'a> {
         let mut changes = Vec::new();
         for target in self.targets {
             for (name, embedded) in MANAGED_FILES {
-                let path = self.skill_path(target)?.join(name);
+                let path = self.skill_path(&target.path)?.join(name);
                 let original = match fs::read_to_string(&path) {
                     Ok(source) => Some(source),
                     Err(error) if error.kind() == io::ErrorKind::NotFound => None,
                     Err(source) => return Err(PortableSkillError::io(&path, source)),
                 };
-                let intended = normalized(embedded);
+                let intended = intended_file(name, embedded, target);
                 if original.as_deref().map(normalized).as_deref() != Some(&intended) {
                     changes.push(PortableSkillChange {
-                        path: target.join(name),
+                        path: target.path.join(name),
                         original,
                         intended,
                     });
@@ -218,6 +221,27 @@ fn manifest_is_compatible(source: &str) -> bool {
     document["schema_version"].as_integer() == Some(1)
         && document["contract_version"].as_integer() == Some(PORTABLE_SKILL_CONTRACT_VERSION)
         && document["cli_version"].as_str() == Some(env!("CARGO_PKG_VERSION"))
+}
+
+/// The file as installed at `target`: the embedded payload, with the target's
+/// configured frontmatter appended to `SKILL.md`'s, in key order. Values are
+/// written as JSON, which YAML reads as the same scalar or flow sequence.
+fn intended_file(name: &str, embedded: &str, target: &SkillTarget) -> String {
+    let source = normalized(embedded);
+    if name != "SKILL.md" || target.frontmatter.is_empty() {
+        return source;
+    }
+    let close = source
+        .strip_prefix("---\n")
+        .and_then(|body| body.find("\n---\n"))
+        .map(|offset| "---\n".len() + offset + 1)
+        .expect("the embedded SKILL.md starts with YAML frontmatter");
+    let mut added = String::new();
+    for (key, value) in &target.frontmatter {
+        let value = serde_json::to_string(value).expect("frontmatter values serialize");
+        added.push_str(&format!("{key}: {value}\n"));
+    }
+    format!("{}{added}{}", &source[..close], &source[close..])
 }
 
 fn normalized(source: &str) -> String {
