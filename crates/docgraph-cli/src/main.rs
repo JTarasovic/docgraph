@@ -951,11 +951,7 @@ fn initialize(
         config
     } else {
         refuse_ambiguous_config_directory(repository.config_dir())?;
-        let name = requested_name.unwrap_or_else(|| {
-            root.file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_else(|| "docgraph-project".to_owned())
-        });
+        let name = requested_name.unwrap_or_else(|| default_project_name(&root));
         let documents = requested_documents.unwrap_or_else(|| PathBuf::from("docs"));
         let instruction_targets = if requested_targets.is_empty() {
             AgentInstructionsConfig::default().targets
@@ -1118,6 +1114,64 @@ fn git_worktree_root() -> Result<PathBuf, CliError> {
     let root = String::from_utf8(output.stdout)
         .map_err(|_| CliError::message("Git worktree path is not valid UTF-8"))?;
     fs::canonicalize(root.trim()).map_err(CliError::boxed)
+}
+
+/// The repository's name, not the worktree's: a linked worktree's directory is a
+/// local label. Tries the `origin` remote, then the shared Git directory, then the
+/// worktree's own directory.
+fn default_project_name(root: &Path) -> String {
+    git_output(root, &["remote", "get-url", "origin"])
+        .and_then(|url| repository_name_from_url(&url))
+        .or_else(|| {
+            git_output(
+                root,
+                &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+            )
+            .and_then(|directory| repository_name_from_common_dir(Path::new(&directory)))
+        })
+        .or_else(|| {
+            root.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .unwrap_or_else(|| "docgraph-project".to_owned())
+}
+
+fn git_output(root: &Path, arguments: &[&str]) -> Option<String> {
+    let output = ProcessCommand::new("git")
+        .current_dir(root)
+        .args(arguments)
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let value = String::from_utf8(output.stdout).ok()?.trim().to_owned();
+    (!value.is_empty()).then_some(value)
+}
+
+/// `https://host/owner/name.git`, `git@host:owner/name.git` and local paths all
+/// end in the repository's name.
+fn repository_name_from_url(url: &str) -> Option<String> {
+    let last = url
+        .trim_end_matches(['/', '\\'])
+        .rsplit(['/', '\\', ':'])
+        .next()?;
+    let name = last.strip_suffix(".git").unwrap_or(last);
+    (!name.is_empty()).then(|| name.to_owned())
+}
+
+/// `<repo>/.git` and a bare `<repo>/.bare` name the directory holding them;
+/// a bare `<repo>.git` names itself.
+fn repository_name_from_common_dir(directory: &Path) -> Option<String> {
+    let name = directory.file_name()?.to_str()?;
+    if name.starts_with('.') {
+        return directory
+            .parent()?
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned());
+    }
+    let name = name.strip_suffix(".git").unwrap_or(name);
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
 fn normalized_relative_path(path: &Path, label: &str) -> Result<PathBuf, CliError> {
@@ -3387,6 +3441,42 @@ mod tests {
     use super::*;
     use clap::CommandFactory;
     use std::path::PathBuf;
+
+    #[test]
+    fn repository_name_comes_from_remote_urls() {
+        for url in [
+            "https://github.com/owner/widget.git",
+            "https://github.com/owner/widget",
+            "https://github.com/owner/widget/",
+            "git@github.com:owner/widget.git",
+            "ssh://git@host:2222/owner/widget.git",
+            "/srv/git/widget.git",
+            "C:\\repos\\widget",
+        ] {
+            assert_eq!(
+                repository_name_from_url(url).as_deref(),
+                Some("widget"),
+                "{url}"
+            );
+        }
+        assert_eq!(repository_name_from_url(".git"), None);
+    }
+
+    #[test]
+    fn repository_name_comes_from_the_shared_git_directory() {
+        for directory in [
+            "/work/widget/.git",
+            "/work/widget/.bare",
+            "/srv/widget.git",
+            "/srv/widget",
+        ] {
+            assert_eq!(
+                repository_name_from_common_dir(Path::new(directory)).as_deref(),
+                Some("widget"),
+                "{directory}"
+            );
+        }
+    }
 
     #[test]
     fn command_hierarchy_is_internally_consistent() {

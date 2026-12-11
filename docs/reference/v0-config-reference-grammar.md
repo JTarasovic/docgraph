@@ -1111,9 +1111,12 @@ docgraph frontmatter migrate [PATH]... [--dry-run]
 ```
 
 `docgraph init` must run inside a Git worktree. When `.docgraph/project.toml` is
-absent, it creates a minimal schema-versioned project using the worktree directory
-name, `docs`, and the default `AGENTS.md` and `CLAUDE.md` instruction targets unless
-the corresponding options override those values. It installs the CLI-embedded
+absent, it creates a minimal schema-versioned project using the repository's name,
+`docs`, and the default `AGENTS.md` and `CLAUDE.md` instruction targets unless the
+corresponding options override those values. The repository's name is the last path
+segment of the `origin` remote's URL, without `.git`; with no `origin`, the directory
+holding the shared Git directory, so a linked worktree's own directory name is not
+used; and only then the worktree directory name. It installs the CLI-embedded
 portable skill only at explicitly requested `--skill-target` paths, synchronizes each
 configured instruction target without replacing authored content, and creates the
 configured document root when missing.
