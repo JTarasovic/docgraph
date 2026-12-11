@@ -1,0 +1,27 @@
+# zizmor runs in quality-gate.yml's `workflows` job and in `mise run workflow-lint`.
+rules:
+  # GitHub's $/ self-repository syntax: actionlint 1.7.12 doesn't know it yet, so the
+  # workflows keep ./ for this repository's actions.
+  self-repository:
+    disable: true
+
+  # cargo-dist generates release.yml, and `dist generate --check` rejects hand edits.
+  # Its findings are fixed through dist-workspace.toml or upstream in cargo-dist.
+  template-injection:
+    ignore: [release.yml]
+  secrets-inherit:
+    ignore: [release.yml]
+  unpinned-images:
+    ignore: [release.yml]
+  excessive-permissions:
+    ignore: [release.yml]
+
+  # install/action.yml and install-runtime/action.yml exist to export DOCGRAPH_* for
+  # the caller's later steps. The values are paths the actions resolved themselves.
+  github-env:
+    ignore: [action.yml]
+
+  # The companion publish steps could use `gh release`, but they run rarely and only
+  # on main; keep the proven action until a runtime release can exercise a swap.
+  superfluous-actions:
+    ignore: [logic-runtime.yml]

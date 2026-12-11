@@ -25,6 +25,14 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  # actionlint (with shellcheck) and zizmor over the workflows and actions, configured
+  # by .github/actionlint.yaml and .github/zizmor.yml. zizmor's ref-version-mismatch
+  # audit keeps each pinned SHA's version comment truthful for Renovate.
+  workflows:
+    uses: JTarasovic/actions/.github/workflows/lint.yml@f3c50bd5342bf15f01b1ecadef5e3c257cc3c89c # v1.1.0
+    permissions:
+      contents: read
+
   # Consolidates the fast merge gates (Conventional Commit PR title and the
   # validation-action failure-propagation checks) into a single billed job.
   quality-gate:
