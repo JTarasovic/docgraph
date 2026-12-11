@@ -3,6 +3,8 @@ cargo.binstall_native = true
 cargo.binstall_only = true
 
 [env]
+# Populated by `mise run logic-runtime-fetch` (or a source build); new wt worktrees
+# fetch it in their post-start hook.
 DOCGRAPH_LOGIC_RUNTIME = { default = "{{config_root}}/target/logic-runtime/{{os()}}-x86_64/docgraph-logic-runtime{% if os() == 'windows' %}.exe{% endif %}" }
 
 [tools]
@@ -61,11 +63,7 @@ run_windows = 'bash tools/release/stage.sh "%usage_runtime%"'
 [tasks.check-local]
 description = "Prepare the host runtime and run every required check"
 run = [
-    { task = "logic-runtime-linux" },
-    { task = "check" },
-]
-run_windows = [
-    { task = "logic-runtime-windows" },
+    { task = "logic-runtime-fetch" },
     { task = "check" },
 ]
 
@@ -84,6 +82,10 @@ run = "cargo deny check"
 [tasks.machete]
 description = "Check for unused dependencies"
 run = "cargo machete"
+
+[tasks.logic-runtime-fetch]
+description = "Install the pinned logic runtime after checksum and attestation verification"
+run = "bash tools/logic-runtime/fetch.sh"
 
 [tasks.logic-runtime-windows]
 description = "Build the pinned native Windows logic runtime"

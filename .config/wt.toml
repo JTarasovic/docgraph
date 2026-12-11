@@ -1,7 +1,12 @@
 # Seed expensive ignored artifacts while mise installs the pinned toolchain in the background.
-[post-start]
+[[post-start]]
 cache = "wt step copy-ignored --require-include"
 tools = "mise install"
+
+# Then make sure the worktree has the pinned logic runtime that DOCGRAPH_LOGIC_RUNTIME
+# names. A no-op when the copied target/ already holds it; otherwise a verified download.
+[[post-start]]
+runtime = "mise run logic-runtime-fetch"
 
 # Keep commit-time checks quick and independent.
 [pre-commit]
