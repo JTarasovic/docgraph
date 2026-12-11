@@ -58,7 +58,7 @@ run = [
 description = "Stage the current host's verified release payload"
 usage = 'arg "<runtime>" help="Path to the verified companion executable"'
 run = 'bash tools/release/stage.sh "$usage_runtime"'
-run_windows = 'bash tools/release/stage.sh "%usage_runtime%"'
+run_windows = 'pwsh -NoProfile -File tools/git-bash.ps1 tools/release/stage.sh "%usage_runtime%"'
 
 [tasks.check-local]
 description = "Prepare the host runtime and run every required check"
@@ -86,6 +86,8 @@ run = "cargo machete"
 [tasks.logic-runtime-fetch]
 description = "Install the pinned logic runtime after checksum and attestation verification"
 run = "bash tools/logic-runtime/fetch.sh"
+# A bare `bash` can resolve to WSL on Windows; git-bash.ps1 runs Git Bash instead.
+run_windows = "pwsh -NoProfile -File tools/git-bash.ps1 tools/logic-runtime/fetch.sh"
 
 [tasks.logic-runtime-windows]
 description = "Build the pinned native Windows logic runtime"
