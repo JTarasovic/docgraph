@@ -10,6 +10,18 @@ executable policy and allowed types live in `committed.toml`; validate a propose
 with `"<title>" | committed --commit-file -`. CI validates both changed commits and
 pull-request titles.
 
+## Worktrees
+
+Work happens in [worktrunk](https://worktrunk.dev) (`wt`) worktrees, created as siblings
+with `wt switch --create <branch>`. Remove a worktree whose branch has merged without
+asking first: `wt remove <branch>` deletes the worktree and its branch. Read state from
+`wt list --format=json`, not the table. A branch has merged when its pull request shows
+as merged, or its item has `display.state` equal to `integrated`; squash merges leave the
+branch commits off `main`, so do not rely on `git branch --merged`. The `empty` and
+`same_commit` states mean a new branch with no work yet, not a merged one. Keep any
+worktree where a `worktree.changes` flag is true, and leave the one the current session
+is working in (`worktree.current`) before you remove it.
+
 ## Dogfooding boundary
 
 Docgraph manages only the configured `docs` corpus. Use the `docgraph` skill for task guidance and its CLI for managed frontmatter changes; prose remains directly editable. Do not interpret ordinary links as graph policy. Generated docgraph instructions may extend this file inside their marked block; they do not replace these implementation instructions.
