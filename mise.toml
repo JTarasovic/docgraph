@@ -8,17 +8,17 @@ cargo.binstall_only = true
 DOCGRAPH_LOGIC_RUNTIME = { default = "{{config_root}}/target/logic-runtime/{{os()}}-x86_64/docgraph-logic-runtime{% if os() == 'windows' %}.exe{% endif %}" }
 
 [tools]
-rust = { version = "1.98.0", profile = "minimal", components = ["rustfmt", "clippy"] }
-cargo-binstall = "1.20.0"
-"cargo:cargo-deny" = { version = "0.20.2", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-machete" = { version = "0.9.2", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-nextest" = { version = "0.9.143", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-release" = { version = "1.1.5", depends = ["cargo-binstall", "rust"] }
-"github:orhun/git-cliff" = "2.13.1"
+rust = { version = "1.100.1", profile = "minimal", components = ["rustfmt", "clippy"] }
+cargo-binstall = "1.29.0"
+"cargo:cargo-deny" = { version = "0.22.3", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-machete" = { version = "0.10.1", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-nextest" = { version = "0.9.152", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-release" = { version = "1.1.7", depends = ["cargo-binstall", "rust"] }
+"github:orhun/git-cliff" = "2.14.2"
 "cargo:cargo-dist" = { version = "0.32.0", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-auditable" = { version = "0.7.5", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-cyclonedx" = { version = "0.5.5", depends = ["cargo-binstall", "rust"] }
-"cargo:committed" = { version = "1.1.11", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-auditable" = { version = "0.7.8", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-cyclonedx" = { version = "0.5.10", depends = ["cargo-binstall", "rust"] }
+"cargo:committed" = { version = "1.1.12", depends = ["cargo-binstall", "rust"] }
 # Same versions as the shared lint workflow that quality-gate.yml calls.
 actionlint = "1.7.12"
 zizmor = "1.33.1"
