@@ -76,4 +76,7 @@ jobs:
         env:
           DOCGRAPH_CHANGE_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           DOCGRAPH_CHANGE_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-        run: mise run check
+        # --skip-tools: use only the tools installed above. Otherwise mise installs every
+        # other tool in mise.toml first, with no token, and cargo-binstall's
+        # unauthenticated GitHub API calls hit the shared runner's rate limit (403).
+        run: mise run --skip-tools check
