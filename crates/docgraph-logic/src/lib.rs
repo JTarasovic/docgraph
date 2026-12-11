@@ -879,8 +879,8 @@ impl Drop for Scratch {
 }
 
 fn run_souffle(program: &Path, output: &Path) -> Result<(), QueryError> {
-    let executable = runtime_executable()?;
-    let mut child = Command::new(executable)
+    let (executable, overridden) = runtime_executable()?;
+    let mut child = Command::new(&executable)
         .arg("--no-preprocessor")
         .arg("-D")
         .arg(output)
@@ -888,7 +888,7 @@ fn run_souffle(program: &Path, output: &Path) -> Result<(), QueryError> {
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|error| QueryError::Execution(error.to_string()))?;
+        .map_err(|error| spawn_error(&executable, overridden, &error))?;
     let started = Instant::now();
     loop {
         if let Some(status) = child
@@ -921,12 +921,13 @@ fn run_souffle(program: &Path, output: &Path) -> Result<(), QueryError> {
     }
 }
 
-fn runtime_executable() -> Result<PathBuf, QueryError> {
+/// Resolves the runtime and reports whether it came from the override.
+fn runtime_executable() -> Result<(PathBuf, bool), QueryError> {
     if let Some(path) = std::env::var_os(RUNTIME_OVERRIDE) {
         if path.is_empty() {
             return Err(QueryError::RuntimeUnavailable);
         }
-        return Ok(PathBuf::from(path));
+        return Ok((PathBuf::from(path), true));
     }
     let current = std::env::current_exe().map_err(|error| QueryError::Io {
         path: PathBuf::from("current executable"),
@@ -937,7 +938,18 @@ fn runtime_executable() -> Result<PathBuf, QueryError> {
         .iter()
         .map(|name| directory.join(name))
         .find(|candidate| candidate.is_file())
+        .map(|path| (path, false))
         .ok_or(QueryError::RuntimeUnavailable)
+}
+
+/// Names the override when it points at a runtime that does not exist, instead of
+/// surfacing a bare operating-system "not found" error.
+fn spawn_error(executable: &Path, overridden: bool, error: &std::io::Error) -> QueryError {
+    if overridden && error.kind() == std::io::ErrorKind::NotFound {
+        QueryError::RuntimeOverrideMissing(executable.to_owned())
+    } else {
+        QueryError::Execution(error.to_string())
+    }
 }
 
 fn packaged_runtime_names() -> &'static [&'static str] {
@@ -1853,6 +1865,7 @@ pub enum QueryError {
         expected: QueryValueType,
     },
     RuntimeUnavailable,
+    RuntimeOverrideMissing(PathBuf),
     Timeout,
     Execution(String),
     Io {
@@ -1888,6 +1901,11 @@ impl fmt::Display for QueryError {
             Self::RuntimeUnavailable => write!(
                 formatter,
                 "docgraph logic runtime is unavailable; install the companion executable or set {RUNTIME_OVERRIDE}"
+            ),
+            Self::RuntimeOverrideMissing(path) => write!(
+                formatter,
+                "{RUNTIME_OVERRIDE} names {}, which was not found; install the logic runtime there or unset {RUNTIME_OVERRIDE} to use the packaged runtime",
+                path.display()
             ),
             Self::Timeout => write!(
                 formatter,
@@ -2075,6 +2093,28 @@ mod tests {
                 .to_string()
                 .contains(RUNTIME_OVERRIDE)
         );
+    }
+    #[test]
+    fn missing_override_runtime_names_the_override_and_path() {
+        let path = Path::new("target/logic-runtime/missing/docgraph-logic-runtime");
+        let not_found = std::io::Error::from(std::io::ErrorKind::NotFound);
+        let error = spawn_error(path, true, &not_found);
+        assert!(matches!(error, QueryError::RuntimeOverrideMissing(_)));
+        let message = error.to_string();
+        assert!(message.contains(RUNTIME_OVERRIDE));
+        assert!(message.contains(&path.display().to_string()));
+        assert!(matches!(
+            spawn_error(path, false, &not_found),
+            QueryError::Execution(_)
+        ));
+        assert!(matches!(
+            spawn_error(
+                path,
+                true,
+                &std::io::Error::from(std::io::ErrorKind::PermissionDenied)
+            ),
+            QueryError::Execution(_)
+        ));
     }
     #[test]
     fn sqlite_input_uses_a_windows_file_uri() {

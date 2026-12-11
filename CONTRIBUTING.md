@@ -25,10 +25,19 @@ With Rust and mise installed, run the aggregate local check:
 mise run check-local
 ```
 
-This prepares the pinned native logic runtime for the current Linux or Windows
+This installs the pinned native logic runtime for the current Linux or Windows
 host, then runs the shared `mise run check` contract: formatting, lint, tests,
 managed-change validation, dependency policy, and unused-dependency detection. All
 Cargo build and test commands use `Cargo.lock`.
+
+The runtime comes from `mise run logic-runtime-fetch`, which downloads the companion
+pinned in `install-runtime/action.yml` into `target/logic-runtime/`, verifies its
+SHA-256 and GitHub producer attestation as CI does, and does nothing when that version
+is already installed. It needs an authenticated `gh`. `DOCGRAPH_LOGIC_RUNTIME` in
+`mise.toml` points at the installed runtime, and new Worktrunk worktrees run the fetch
+in their `post-start` hook. When changing the runtime's build recipe, build it from
+source instead with `mise run logic-runtime-linux` or `mise run logic-runtime-windows`;
+the fetch leaves a source-built runtime in place until you delete it.
 
 Run `mise run check-local` before handing off changes.
 
