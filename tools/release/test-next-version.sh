@@ -33,11 +33,12 @@ history() {
 
 expect() {
     local name=$1 expected=$2 repository=$3 actual
-    if actual=$("$next_version" "$repository" 2>/dev/null); then :; else actual="(refused)"; fi
+    if actual=$("$next_version" "$repository" 2>"$scratch/stderr"); then :; else actual="(refused)"; fi
     if [[ $actual == "$expected" ]]; then
         echo "ok   $name: $actual"
     else
         echo "FAIL $name: expected $expected, got $actual"
+        sed 's/^/     /' "$scratch/stderr"
         failures=$((failures + 1))
     fi
 }
