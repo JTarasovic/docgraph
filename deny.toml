@@ -2,6 +2,9 @@
 all-features = true
 
 [advisories]
+# The default, "workspace", reports only unmaintained crates we depend on directly; a
+# transitive one is as much our risk.
+unmaintained = "all"
 ignore = [
   { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml, through serde_yaml_ng 0.10.0 (the latest): unmaintained, with no known vulnerability. Replacing the YAML crate is its own change." },
 ]

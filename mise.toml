@@ -87,7 +87,8 @@ run = "cargo run --quiet --locked -p docgraph-cli -- validate --changes \"{{ get
 
 [tasks.deny]
 description = "Check dependency policy"
-run = "cargo deny check"
+# Warnings fail too, so an ignore or skip that stops matching is removed, not kept.
+run = "cargo deny check --deny warnings"
 
 [tasks.machete]
 description = "Check for unused dependencies"
