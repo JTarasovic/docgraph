@@ -2,7 +2,7 @@
 
 id = "task:derive-release-version"
 type = "task"
-state = "backlog"
+state = "done"
 
 [properties]
 title = "Derive the release version during release preparation"

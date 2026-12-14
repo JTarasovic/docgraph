@@ -44,7 +44,7 @@ run = "cargo nextest run --workspace --all-features --locked --no-tests pass"
 
 [tasks.check]
 description = "Run every platform-independent required check"
-depends = ["fmt", "lint", "test", "managed-changes", "release-check", "commit-messages", "deny", "machete"]
+depends = ["fmt", "lint", "test", "managed-changes", "release-check", "release-version-test", "commit-messages", "deny", "machete"]
 
 [tasks.commit-messages]
 description = "Require Conventional Commit subjects in the changed Git range"
@@ -56,6 +56,26 @@ run = [
     "dist generate --check",
     "dist plan --allow-dirty",
 ]
+
+[tasks.release-version]
+description = "Print the next release version derived from commits since the latest stable tag"
+run = "bash tools/release/next-version.sh"
+run_windows = "pwsh -NoProfile -File tools/git-bash.ps1 tools/release/next-version.sh"
+
+[tasks.release-version-test]
+description = "Rehearse release-version derivation against throwaway commit histories"
+run = "bash tools/release/test-next-version.sh"
+run_windows = "pwsh -NoProfile -File tools/git-bash.ps1 tools/release/test-next-version.sh"
+
+[tasks.release-prepare]
+description = "Preview, or with --execute apply, release preparation at the derived or given version"
+usage = '''
+flag "--execute" help="Create the preparation commit instead of previewing"
+arg "[version]" help="Explicit MAJOR.MINOR.PATCH override for the derived version"
+'''
+# prepare.sh reads usage_execute and usage_version from the environment.
+run = "bash tools/release/prepare.sh"
+run_windows = "pwsh -NoProfile -File tools/git-bash.ps1 tools/release/prepare.sh"
 
 [tasks.release-stage]
 description = "Stage the current host's verified release payload"
