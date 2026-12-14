@@ -933,13 +933,26 @@ fn runtime_executable() -> Result<(PathBuf, bool), QueryError> {
         path: PathBuf::from("current executable"),
         error,
     })?;
-    let directory = current.parent().ok_or(QueryError::RuntimeUnavailable)?;
-    packaged_runtime_names()
-        .iter()
-        .map(|name| directory.join(name))
-        .find(|candidate| candidate.is_file())
+    packaged_runtime(&current)
         .map(|path| (path, false))
         .ok_or(QueryError::RuntimeUnavailable)
+}
+
+/// Finds the packaged runtime beside the executable, then one directory up.
+///
+/// The parent covers installers that put a copy of the CLI in a subdirectory on
+/// PATH while the rest of the package stays in the install root: mise on Windows
+/// copies each declared binary into `<install>\.mise-bins\`.
+fn packaged_runtime(executable: &Path) -> Option<PathBuf> {
+    let directory = executable.parent()?;
+    std::iter::once(directory)
+        .chain(directory.parent())
+        .flat_map(|directory| {
+            packaged_runtime_names()
+                .iter()
+                .map(move |name| directory.join(name))
+        })
+        .find(|candidate| candidate.is_file())
 }
 
 /// Names the override when it points at a runtime that does not exist, instead of
@@ -2125,6 +2138,28 @@ mod tests {
         } else {
             assert_eq!(location, path.to_string_lossy());
         }
+    }
+
+    #[test]
+    fn packaged_runtime_is_found_beside_the_executable_then_one_directory_up() {
+        let root =
+            std::env::temp_dir().join(format!("docgraph-runtime-lookup-{}", std::process::id()));
+        let bins = root.join(".mise-bins");
+        fs::create_dir_all(&bins).unwrap();
+        let executable = bins.join("docgraph.exe");
+        let runtime_name = packaged_runtime_names()[0];
+
+        assert_eq!(packaged_runtime(&executable), None);
+
+        let installed = root.join(runtime_name);
+        fs::write(&installed, b"").unwrap();
+        assert_eq!(packaged_runtime(&executable), Some(installed));
+
+        let beside = bins.join(runtime_name);
+        fs::write(&beside, b"").unwrap();
+        assert_eq!(packaged_runtime(&executable), Some(beside));
+
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
