@@ -7,6 +7,15 @@ All notable changes to docgraph are documented here. The format follows
 ## [Unreleased]
 
 <!-- git-cliff: end of header -->
+## [0.7.1] - 2026-12-14
+
+### Fixed
+
+- The release's Windows smoke test now extracts the archive with Windows' own `tar`.
+  The v0.7.0 tag produced no release because the current Windows runner image has no
+  `unzip`; this release ships the same 0.7.0 contents below from a new immutable
+  tag (#91).
+
 ## [0.7.0] - 2026-12-14
 
 ### Added
@@ -159,7 +168,8 @@ All notable changes to docgraph are documented here. The format follows
 - Published the first docgraph CLI with graph validation, querying, managed mutations,
   and native Windows and Linux release bundles.
 
-[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.7.0..HEAD
+[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.7.1..HEAD
+[0.7.1]: https://github.com/JTarasovic/docgraph/compare/v0.7.0..v0.7.1
 [0.7.0]: https://github.com/JTarasovic/docgraph/compare/v0.6.0..v0.7.0
 [0.6.0]: https://github.com/JTarasovic/docgraph/compare/v0.5.1..v0.6.0
 [0.5.1]: https://github.com/JTarasovic/docgraph/compare/v0.5.0..v0.5.1
