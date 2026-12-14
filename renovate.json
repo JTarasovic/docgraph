@@ -10,6 +10,7 @@
   },
   "internalChecksFilter": "strict",
   "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
   "prConcurrentLimit": 3,
   "lockFileMaintenance": {
     "enabled": true,

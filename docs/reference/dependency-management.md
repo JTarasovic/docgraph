@@ -88,3 +88,18 @@ validation-action failure-propagation checks — into one billed job. The path-f
 behavior. Because GitHub leaves path-filtered required checks pending when their
 workflow does not run, require `rust` and `quality-gate` globally but do not make
 `windows-e2e` an unconditional branch-protection check.
+
+<a id="s-AYC97346QC"></a>
+## Security advisories
+
+`mise run deny` checks the whole crate graph against the RustSec advisory database,
+including unmaintained transitive crates, and fails on warnings, so an ignore or
+skip that stops matching is removed rather than kept. CI runs it on every pull
+request and push to `main`, and the `Advisories` workflow reruns it on `main` every
+Monday, so an advisory published against a crate already shipped fails a run
+without waiting for the next change.
+
+Renovate also reads advisories from osv.dev. A vulnerable dependency gets its own
+fix pull request immediately, without the release-age wait or dashboard approval.
+It sees the dependencies Renovate tracks, which for Cargo are the manifests'
+direct dependencies; a vulnerable transitive crate surfaces through cargo-deny.
