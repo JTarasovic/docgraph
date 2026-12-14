@@ -47,6 +47,8 @@ Entity types:
 Relations:
 - `affected_by`: `reference`, `decision`, `milestone`, `plan`, `task`, `section` → `issue`; inverse `affects` — The source is subject to the target issue.
 - `affects`: `issue` → `reference`, `decision`, `milestone`, `plan`, `task`, `section`; inverse `affected_by` — The source issue creates friction or risk for the target.
+- `concluded_by`: `milestone` → `plan`, `task`; inverse `concludes` — The source milestone's final work is the target; its other required work comes first.
+- `concludes`: `plan`, `task` → `milestone`; inverse `concluded_by` — The source is the last work before the target milestone; it waits for the milestone's other required work.
 - `contains`: `plan` → `task`; inverse `part_of` — The source plan contains the target task.
 - `depends_on`: `task` → `task`; inverse `required_by`; acyclic — The source cannot be completed before the target.
 - `implemented_by`: `reference`, `decision`, `section` → `plan`, `task`; inverse `implements` — The source requirement or decision is implemented by the target work.

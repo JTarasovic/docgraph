@@ -11,6 +11,10 @@ title = "Establish the v1 compatibility contract"
 type = "required_for"
 target = "milestone:v1-0"
 
+[[relations]]
+type = "concludes"
+target = "milestone:v1-0"
+
 [docgraph_generated]
 schema_version = 1
 

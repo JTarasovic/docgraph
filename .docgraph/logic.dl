@@ -1,4 +1,12 @@
 unfinished_dependency(task) :- relation(task, "depends_on", dependency), !entity_state(dependency, "done").
+unfinished_dependency(task) :- awaiting_conclusion(task).
+
+work_complete(work) :- entity_state(work, "done").
+work_complete(work) :- entity_state(work, "completed").
+concluding_work(work, milestone) :- relation(work, "concludes", milestone).
+concluding_work(task, milestone) :- relation(task, "part_of", plan), relation(plan, "concludes", milestone).
+milestone_work_outstanding(milestone) :- relation(milestone, "requires", work), !concluding_work(work, milestone), !work_complete(work).
+awaiting_conclusion(work) :- concluding_work(work, milestone), milestone_work_outstanding(milestone).
 
 milestone_blockers(milestone, issue, "open issue affects milestone") :- entity_type(milestone, "milestone"), relation(milestone, "affected_by", issue), entity_type(issue, "issue"), entity_state(issue, "open").
 milestone_blockers(milestone, plan, "required plan is not completed") :- entity_type(milestone, "milestone"), relation(milestone, "requires", plan), entity_type(plan, "plan"), !entity_state(plan, "completed").
@@ -19,8 +27,8 @@ next_work("task", task, plan, "ready to promote", "") :- promotable_task(task, p
 next_work("task", task, plan, "ready to promote", plan) :- promotable_task(task, plan).
 next_work("task", task, plan, "continue in-progress work", "") :- current_task(task, plan).
 next_work("task", task, plan, "continue in-progress work", plan) :- current_task(task, plan).
-next_work("plan", plan, plan, "active plan has no current or actionable task", "") :- entity_type(plan, "plan"), entity_state(plan, "active"), !plan_has_current_work(plan).
-next_work("plan", plan, plan, "active plan has no current or actionable task", plan) :- entity_type(plan, "plan"), entity_state(plan, "active"), !plan_has_current_work(plan).
+next_work("plan", plan, plan, "active plan has no current or actionable task", "") :- entity_type(plan, "plan"), entity_state(plan, "active"), !plan_has_current_work(plan), !awaiting_conclusion(plan).
+next_work("plan", plan, plan, "active plan has no current or actionable task", plan) :- entity_type(plan, "plan"), entity_state(plan, "active"), !plan_has_current_work(plan), !awaiting_conclusion(plan).
 next_work("plan", plan, "", "proposed plan needs activation", "") :- entity_type(plan, "plan"), entity_state(plan, "proposed").
 next_work("issue", issue, "", "open issue needs disposition", "") :- entity_type(issue, "issue"), entity_state(issue, "open").
 next_work("issue", issue, plan, "open issue affects this plan", plan) :- entity_type(issue, "issue"), entity_state(issue, "open"), relation(issue, "affects", plan).
