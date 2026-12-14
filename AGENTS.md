@@ -33,6 +33,13 @@ is working in (`worktree.current`) before you remove it.
 
 Docgraph manages only the configured `docs` corpus. Use the `docgraph` skill for task guidance and its CLI for managed frontmatter changes; prose remains directly editable. Do not interpret ordinary links as graph policy. Generated docgraph instructions may extend this file inside their marked block; they do not replace these implementation instructions.
 
+Record graph state in the pull request that does the work, not in a follow-up: transition
+the task, resolve the issue it settles, complete the plan when this was its last work, and
+update milestone or plan prose the change makes stale. Write a plan's or task's completion
+condition so the implementing change can meet it; evidence that needs a published release
+belongs in the [release workflow](docs/reference/release-workflow.md), not in a completion
+condition.
+
 <!-- docgraph:agent-instructions:v1:begin -->
 This repository uses docgraph.
 
