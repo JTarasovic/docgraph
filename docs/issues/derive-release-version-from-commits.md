@@ -2,7 +2,7 @@
 
 id = "issue:derive-release-version-from-commits"
 type = "issue"
-state = "open"
+state = "resolved"
 
 [properties]
 title = "Derive the release version from conventional commits"

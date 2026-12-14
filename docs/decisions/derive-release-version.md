@@ -45,6 +45,10 @@ source = "plan:derive-release-versions#s-F24PPWCYVM"
 target = "docs/decisions/derive-release-version.md"
 
 [[docgraph_generated.backlinks]]
+source = "reference:release-workflow#s-5DGJ989FQ4"
+target = "docs/decisions/derive-release-version.md"
+
+[[docgraph_generated.backlinks]]
 source = "task:derive-release-version#s-RH9BY23MNQ"
 target = "docs/decisions/derive-release-version.md"
 

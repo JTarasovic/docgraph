@@ -39,3 +39,10 @@ commit_parsers = [
   { message = ".*", group = "Changed" },
 ]
 sort_commits = "oldest"
+
+# The release version is derived from the same commits as the changelog
+# (decision:derive-release-version). Below 1.0 a breaking change bumps the minor
+# version; from 1.0 it bumps the major version.
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = false

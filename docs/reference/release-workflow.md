@@ -111,8 +111,12 @@ the published version it is testing.
 ## Preconditions
 
 - Start a release branch from current origin/main with a clean working tree.
-- Choose an explicit version greater than the latest stable tag under Semantic
-  Versioning and review all changes since that tag for user impact and security notes.
+- Run `mise run release-version` to see the version derived from the conventional
+  commits since the latest stable tag, as
+  [decision:derive-release-version](../decisions/derive-release-version.md) defines,
+  and review all changes since that tag for user impact and security notes. Confirm the
+  derived version, or choose an explicit override when you must deviate; v1.0.0 is
+  always an override, because the 0.x rule never produces it.
 - Confirm the pinned Windows and Linux companion-runtime artifacts exist, their
   configured checksums verify, and their producer attestations and Syft CycloneDX
   SBOMs are present. Companion binaries are rebuilt only by the manually dispatched
@@ -131,15 +135,18 @@ the published version it is testing.
 <a id="s-A4SX0BRFKM"></a>
 ## Prepare and rehearse
 
-Use these commands, with 0.3.0 replaced by the intended numeric version:
+Use these commands. `release-prepare` runs `cargo release <version> --workspace` at the
+derived version and prints it; pass a numeric override, such as
+`mise run release-prepare 1.0.0`, to deviate. Replace 0.3.0 below with the version it
+printed:
 
-    cargo release 0.3.0 --workspace
-    cargo release 0.3.0 --workspace --execute
+    mise run release-prepare
+    mise run release-prepare --execute
     bash tools/release/stage.sh <installed-runtime-path>
     dist plan --tag v0.3.0
     dist build --tag v0.3.0 --target <current-host-target>
 
-The first cargo-release command is a non-mutating preview and is always run first. Its
+The first command is cargo-release's non-mutating preview and is always run first. Its
 preview must show only Cargo.toml, Cargo.lock, .agents/skills/docgraph/skill.toml, and the
 git-cliff changelog proposal. The execute command creates one consolidated preparation
 commit but neither a tag nor a push. Review and edit CHANGELOG.md for user impact,
