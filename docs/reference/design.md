@@ -409,6 +409,21 @@ them silently.
 Complete impact means complete with respect to the authoritative managed graph and
 configured logic. Meaning expressed only in prose remains outside that guarantee.
 
+<a id="s-RN3XKMM070"></a>
+### 2.8 Actor authority belongs to the repository host
+
+Docgraph has no model of actor identity or permission. It decides whether a change is
+valid, not who may make it, and validates resulting state rather than editor
+provenance. Repository configuration cannot carry enforceable actor policy, because
+anyone who can write documents can also edit that configuration.
+
+Who may make, approve, or merge a change is governed at the merge boundary by the
+repository host: authenticated pushes, required reviews, code owners, rulesets, and
+required checks. Git history and pull requests record who acted. Docgraph's part at
+that boundary is change validation (§4), which confirms that every managed change is a
+supported operation leaving the repository valid, so reviewers and host policy can
+reason about semantic outcomes rather than raw frontmatter.
+
 <a id="s-MN0E1TQVNG"></a>
 ## 3. Repository Model
 
