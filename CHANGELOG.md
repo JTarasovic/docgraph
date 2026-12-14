@@ -7,6 +7,21 @@ All notable changes to docgraph are documented here. The format follows
 ## [Unreleased]
 
 <!-- git-cliff: end of header -->
+## [0.8.0] - 2026-12-14
+
+### Changed
+
+- **Breaking:** `docgraph validate`, and so the validation action, now fails when
+  generated agent guidance drifts: a missing, stale, or malformed instruction block in
+  a configured target such as `AGENTS.md`, or a configured skill bundle that is missing
+  files, was edited, or was installed by a different docgraph release. Each diagnostic
+  names the file and `docgraph instructions sync`. A skill bundle records the release
+  that wrote it, so run `instructions sync` in the change that upgrades docgraph. Set
+  `[agent_instructions].validate = false` to opt out (#94).
+- `docgraph validate` text output now includes each diagnostic's file and line, as
+  `error: <code>: <path>:<line>: <message>`, and generated-frontmatter diagnostics name
+  `docgraph frontmatter sync` (#94).
+
 ## [0.7.1] - 2026-12-14
 
 ### Fixed
@@ -168,7 +183,8 @@ All notable changes to docgraph are documented here. The format follows
 - Published the first docgraph CLI with graph validation, querying, managed mutations,
   and native Windows and Linux release bundles.
 
-[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.7.1..HEAD
+[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.8.0..HEAD
+[0.8.0]: https://github.com/JTarasovic/docgraph/compare/v0.7.1..v0.8.0
 [0.7.1]: https://github.com/JTarasovic/docgraph/compare/v0.7.0..v0.7.1
 [0.7.0]: https://github.com/JTarasovic/docgraph/compare/v0.6.0..v0.7.0
 [0.6.0]: https://github.com/JTarasovic/docgraph/compare/v0.5.1..v0.6.0
