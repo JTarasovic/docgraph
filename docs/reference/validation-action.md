@@ -10,6 +10,11 @@ role = "design"
 schema_version = 1
 
 [[docgraph_generated.incoming]]
+source = "issue:fail-validate-on-generated-drift"
+predicate = "affects"
+target = "reference:validation-action"
+
+[[docgraph_generated.incoming]]
 source = "plan:harden-delivery-integrity"
 predicate = "implements"
 target = "reference:validation-action"
@@ -20,9 +25,19 @@ predicate = "implements"
 target = "reference:validation-action"
 
 [[docgraph_generated.incoming]]
+source = "task:fail-validate-on-generated-drift"
+predicate = "implements"
+target = "reference:validation-action"
+
+[[docgraph_generated.incoming]]
 source = "task:publish-validation-action"
 predicate = "implements"
 target = "reference:validation-action"
+
+[[docgraph_generated.inverses]]
+source = "reference:validation-action"
+type = "affected_by"
+target = "issue:fail-validate-on-generated-drift"
 
 [[docgraph_generated.inverses]]
 source = "reference:validation-action"
@@ -37,7 +52,20 @@ target = "task:bulletize-validation-action-usage"
 [[docgraph_generated.inverses]]
 source = "reference:validation-action"
 type = "implemented_by"
+target = "task:fail-validate-on-generated-drift"
+
+[[docgraph_generated.inverses]]
+source = "reference:validation-action"
+type = "implemented_by"
 target = "task:publish-validation-action"
+
+[[docgraph_generated.backlinks]]
+source = "issue:fail-validate-on-generated-drift#s-SG1BBDJ7HW"
+target = "docs/reference/validation-action.md"
+
+[[docgraph_generated.backlinks]]
+source = "task:fail-validate-on-generated-drift#s-QYS8C8E9BT"
+target = "docs/reference/validation-action.md"
 
 +++
 <a id="s-3CMEBZVCCG"></a>

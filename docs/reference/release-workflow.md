@@ -10,6 +10,11 @@ role = "design"
 schema_version = 1
 
 [[docgraph_generated.incoming]]
+source = "issue:derive-release-version-from-commits"
+predicate = "affects"
+target = "reference:release-workflow"
+
+[[docgraph_generated.incoming]]
 source = "plan:distribute-via-packslip"
 predicate = "implements"
 target = "reference:release-workflow"
@@ -18,6 +23,16 @@ target = "reference:release-workflow"
 source = "task:define-repeatable-release-workflow"
 predicate = "implements"
 target = "reference:release-workflow"
+
+[[docgraph_generated.incoming]]
+source = "task:derive-release-version"
+predicate = "implements"
+target = "reference:release-workflow"
+
+[[docgraph_generated.inverses]]
+source = "reference:release-workflow"
+type = "affected_by"
+target = "issue:derive-release-version-from-commits"
 
 [[docgraph_generated.inverses]]
 source = "reference:release-workflow"
@@ -28,6 +43,19 @@ target = "plan:distribute-via-packslip"
 source = "reference:release-workflow"
 type = "implemented_by"
 target = "task:define-repeatable-release-workflow"
+
+[[docgraph_generated.inverses]]
+source = "reference:release-workflow"
+type = "implemented_by"
+target = "task:derive-release-version"
+
+[[docgraph_generated.backlinks]]
+source = "issue:derive-release-version-from-commits#s-N0XZ4BZCK6"
+target = "docs/reference/release-workflow.md"
+
+[[docgraph_generated.backlinks]]
+source = "task:derive-release-version#s-3JD8DX078D"
+target = "docs/reference/release-workflow.md"
 
 [[docgraph_generated.backlinks]]
 source = "task:simplify-release-automation#s-559RWSY97B"

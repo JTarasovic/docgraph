@@ -34,6 +34,11 @@ source = "task:define-v1-release-contract"
 predicate = "part_of"
 target = "plan:establish-v1-compatibility-contract"
 
+[[docgraph_generated.incoming]]
+source = "task:fail-validate-on-generated-drift"
+predicate = "part_of"
+target = "plan:establish-v1-compatibility-contract"
+
 [[docgraph_generated.inverses]]
 source = "plan:establish-v1-compatibility-contract"
 type = "contains"
@@ -53,6 +58,11 @@ target = "task:decide-v1-compatibility-policy"
 source = "plan:establish-v1-compatibility-contract"
 type = "contains"
 target = "task:define-v1-release-contract"
+
+[[docgraph_generated.inverses]]
+source = "plan:establish-v1-compatibility-contract"
+type = "contains"
+target = "task:fail-validate-on-generated-drift"
 
 [[docgraph_generated.backlinks]]
 source = "milestone:v1-0#s-T1CMMMPHPV"
