@@ -12,11 +12,18 @@
   "minimumReleaseAge": "3 days",
   "osvVulnerabilityAlerts": true,
   "prConcurrentLimit": 3,
+  "automergeStrategy": "squash",
   "lockFileMaintenance": {
     "enabled": true,
+    "automerge": true,
     "schedule": ["before 6am on monday"]
   },
   "packageRules": [
+    {
+      "description": "Merge non-major updates once the required checks pass, through GitHub's auto-merge; later rules turn this off for updates that need manual steps or review",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
     {
       "description": "Require explicit approval for breaking updates",
       "matchUpdateTypes": ["major"],
@@ -40,7 +47,8 @@
       "matchCurrentVersion": "/^0\\./",
       "matchUpdateTypes": ["minor"],
       "groupName": null,
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "Coordinate native runtime source updates and checksum regeneration. Git revisions have no release timestamp, so the release-age gate would hold them forever; dashboard approval is the gate instead.",
@@ -48,6 +56,7 @@
       "groupName": "native logic runtime inputs",
       "dependencyDashboardApproval": true,
       "minimumReleaseAge": null,
+      "automerge": false,
       "prBodyNotes": [
         "Rebuild both native runtime artifacts and update their release identity and producer commit in `install-runtime/action.yml` before merging."
       ]
@@ -62,6 +71,7 @@
       "matchDepNames": ["cargo:cargo-dist", "cargo-dist"],
       "groupName": "cargo-dist",
       "dependencyDashboardApproval": true,
+      "automerge": false,
       "prBodyNotes": [
         "Run `mise run release-check` after `dist generate`, and commit the regenerated `.github/workflows/release.yml` before merging; the `rust` job's `dist generate --check` fails otherwise."
       ]
