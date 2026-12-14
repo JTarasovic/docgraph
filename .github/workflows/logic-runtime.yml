@@ -23,9 +23,9 @@ jobs:
   linux:
     runs-on: ubuntu-26.04
     # The container's toolchain, not the runner's, sets the oldest glibc the runtime
-    # loads on, so the runner can move freely. Ubuntu 22.04 builds within the 2.34
-    # floor that the check below enforces; Debian 12's libstdc++ needs 2.36.
-    container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    # loads on, so the runner can move freely. Ubuntu 24.04 builds within the 2.38
+    # floor that the check below enforces.
+    container: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
     timeout-minutes: 20
     permissions:
       attestations: write

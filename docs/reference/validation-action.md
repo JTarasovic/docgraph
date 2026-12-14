@@ -55,7 +55,8 @@ Three public composite actions support combined or separate installation and val
 The installers delegate download, verification, and extraction to the SHA-pinned
 `JTarasovic/actions/download-verify-install` action. Docgraph supplies asset names,
 producer identity constraints, and environment registration. They support
-x86-64 GitHub-hosted Linux and Windows runners.
+x86-64 GitHub-hosted Linux and Windows runners. On Linux that means `ubuntu-24.04`
+or newer: releases after v0.6.0 need glibc 2.38, which `ubuntu-22.04` lacks.
 Consumers need no Rust, mise, or docgraph source checkout.
 
 Each archive must pass SHA-256 checksum verification and gh attestation

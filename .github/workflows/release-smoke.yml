@@ -10,12 +10,10 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-26.04
-    # AlmaLinux 9 ships glibc 2.34, the oldest glibc docgraph supports, so the
-    # archive is tested where an older-glibc failure would show.
-    container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+    # Ubuntu 24.04's glibc 2.39 is the oldest in a maintained LTS that meets the 2.38
+    # floor, so the archive is tested where an older-glibc failure would show.
+    container: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
     steps:
-      - name: Install archive tools
-        run: dnf install --assumeyes --quiet tar gzip
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

@@ -26,9 +26,7 @@ jobs:
   # The fast validation-action failure-propagation checks live in the
   # `quality-gate` workflow; this workflow runs the full implementation suite.
   rust:
-    # The same image as cargo-dist's Linux release build (dist-workspace.toml), so
-    # the glibc floor check below sees what a release would ship.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
@@ -83,7 +81,8 @@ jobs:
         # unauthenticated GitHub API calls hit the shared runner's rate limit (403).
         run: mise run --skip-tools check
 
-      # The release CLI is built on a runner like this one, so a newer runner image
-      # that raises its glibc requirement fails here, before a release.
+      # The release CLI is built on this runner image (dist-workspace.toml), so a
+      # dependency or image change that raises its glibc requirement fails here,
+      # before a release.
       - name: Check CLI glibc floor
         run: bash tools/release/check-glibc-floor.sh target/debug/docgraph

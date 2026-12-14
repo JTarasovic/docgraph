@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Fail when a Linux binary needs a newer glibc than docgraph supports.
 #
-# The floor is glibc 2.34 (RHEL 9, Ubuntu 22.04, Debian 12). A binary needs the
+# The floor is glibc 2.38: aws-lc, under reqwest's rustls, calls sscanf and strtol
+# with _GNU_SOURCE, which glibc 2.38's headers bind to __isoc23_ symbols. Ubuntu
+# 24.04, Debian 13, RHEL 10 and later meet it. A binary needs the
 # highest GLIBC_ version it references without the WEAK flag; a weak reference,
 # such as Rust std's optional pidfd_spawnp, still loads on an older glibc.
 set -euo pipefail
 
-floor=${GLIBC_FLOOR:-2.34}
+floor=${GLIBC_FLOOR:-2.38}
 (($# > 0)) || {
     echo "usage: $0 BINARY..." >&2
     exit 2
