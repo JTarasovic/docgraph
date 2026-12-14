@@ -1,5 +1,8 @@
 [graph]
 all-features = true
+# The release targets in dist-workspace.toml. Other platforms' dependencies (Android's
+# jni under rustls-platform-verifier, for one) never ship.
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 
 [advisories]
 # The default, "workspace", reports only unmaintained crates we depend on directly; a
@@ -15,7 +18,6 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "BSD-3-Clause",
   "CC0-1.0",
-  "CDLA-Permissive-2.0",
   "ISC",
   "MIT",
   "Unicode-3.0",
@@ -34,10 +36,7 @@ wildcards = "allow"
 # `cargo deny check` clean; any *new* duplicate fails the build instead of emitting
 # an unread warning.
 skip = [
-  { crate = "base64@0.22", reason = "reqwest 0.12 is on base64 0.22; hyper-util has moved to 0.23." },
-  { crate = "getrandom@0.2", reason = "Pulled in by ring; our direct path uses getrandom 0.4." },
   { crate = "windows-link@0.2", reason = "Comes with windows-sys 0.61, skipped below." },
-  { crate = "windows-sys@0.52", reason = "Pulled in by ring, alongside the current 0.101." },
   { crate = "windows-sys@0.61", reason = "mio, socket2 and winapi-util are on 0.61; anstyle has moved to 0.101." },
 ]
 
