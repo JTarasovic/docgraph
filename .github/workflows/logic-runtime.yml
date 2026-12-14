@@ -22,10 +22,10 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-26.04
-    # The container's glibc, not the runner's, sets the oldest Linux the runtime
-    # loads on. Debian 12 has glibc 2.36, and the build stays within the 2.34 floor
-    # that the check below enforces; the runner can then move freely.
-    container: debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+    # The container's toolchain, not the runner's, sets the oldest glibc the runtime
+    # loads on, so the runner can move freely. Ubuntu 22.04 builds within the 2.34
+    # floor that the check below enforces; Debian 12's libstdc++ needs 2.36.
+    container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
     timeout-minutes: 20
     permissions:
       attestations: write

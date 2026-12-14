@@ -52,11 +52,13 @@ project and third-party licenses, README, and portable skill. Each archive has a
 SHA-256 checksum and passes a clean-install smoke test on its native runner.
 
 The Linux archive runs on glibc 2.34 or newer (RHEL 9, Ubuntu 22.04, Debian 12, and
-later). `tools/release/check-glibc-floor.sh` enforces this: CI runs it on the CLI, and
-the logic-runtime workflow on the runtime it builds in a Debian 12 container. The
-release smoke test runs the Linux archive in an AlmaLinux 9 container, which has that
-glibc. The runner images can therefore change without moving the floor; moving it is
-a decision, and Renovate does not offer major updates of those two images.
+later). `tools/release/check-glibc-floor.sh` enforces this and names the symbols that
+break it. CI runs it on the CLI, built on ubuntu-24.04 like cargo-dist's Linux release
+build: ubuntu-26.04's GCC 15 compiles the bundled C dependencies as C23, which needs
+glibc 2.38. The logic-runtime workflow runs it on the runtime it builds in an Ubuntu
+22.04 container. The release smoke test runs the Linux archive in an AlmaLinux 9
+container, which has glibc 2.34. Moving the floor is a decision: Renovate does not
+offer major updates of those container images or of the CLI's build runner.
 
 The same tag also publishes a signed `packslip.sigstore.json` manifest as a release
 asset so docgraph installs through mise's packslip backend

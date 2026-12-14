@@ -26,7 +26,18 @@ for binary in "$@"; do
         echo "$binary: no glibc version requirement found" >&2
         status=1
     elif [[ $(printf '%s\n%s\n' "$required" "$floor" | sort -V | tail -n 1) != "$floor" ]]; then
-        echo "$binary: needs glibc $required, above the supported floor $floor" >&2
+        echo "$binary: needs glibc $required, above the supported floor $floor:" >&2
+        # Column 5 is the binding; weak symbols do not set the floor.
+        readelf --dyn-syms --wide "$binary" |
+            awk '$5 != "WEAK"' |
+            grep -oE '[^ ]+@GLIBC_[0-9.]+' |
+            sort -u |
+            while IFS= read -r symbol; do
+                version=${symbol##*@GLIBC_}
+                if [[ $(printf '%s\n%s\n' "$version" "$floor" | sort -V | tail -n 1) != "$floor" ]]; then
+                    echo "  $symbol" >&2
+                fi
+            done
         status=1
     else
         echo "$binary: needs glibc $required (floor $floor)"

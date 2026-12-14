@@ -28,10 +28,17 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "These container images set the Linux glibc floor: debian builds the logic runtime and almalinux smoke-tests releases at glibc 2.34. A new major release raises its glibc, so moving the floor is a deliberate change, not an update",
+      "description": "These container images set the Linux glibc floor: ubuntu 22.04 builds the logic runtime and almalinux 9 smoke-tests releases at glibc 2.34. A new major release raises its glibc, so moving the floor is a deliberate change, not an update",
       "matchDatasources": ["docker"],
-      "matchDepNames": ["debian", "almalinux"],
+      "matchDepNames": ["ubuntu", "almalinux"],
       "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "ci.yml's rust job matches cargo-dist's Linux release runner, set in dist-workspace.toml, which Renovate does not track; ubuntu-26.04's GCC 15 raises the CLI's glibc floor, so the two move together, by hand",
+      "matchDatasources": ["github-runners"],
+      "matchFileNames": [".github/workflows/ci.yml"],
+      "matchDepNames": ["ubuntu"],
       "enabled": false
     },
     {
