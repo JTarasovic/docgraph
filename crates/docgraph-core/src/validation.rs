@@ -7,7 +7,7 @@ use crate::{
 use docgraph_markdown::SourceSpan;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use toml_edit::Value;
 
 const BUILT_IN_COMMANDS: &[&str] = &[
@@ -115,13 +115,16 @@ impl<'a> Validator<'a> {
                 Ok(crate::GeneratedBlockStatus::Current) => continue,
                 Ok(crate::GeneratedBlockStatus::Missing) => (
                     "missing-generated-frontmatter",
-                    "entity document has no generated frontmatter block".to_owned(),
+                    "entity document has no generated frontmatter block; run `docgraph frontmatter sync`".to_owned(),
                 ),
                 Ok(crate::GeneratedBlockStatus::Stale) => (
                     "stale-generated-frontmatter",
-                    "entity document generated frontmatter is stale".to_owned(),
+                    "entity document generated frontmatter is stale; run `docgraph frontmatter sync`".to_owned(),
                 ),
-                Err(error) => ("malformed-generated-frontmatter", error.to_string()),
+                Err(error) => (
+                    "malformed-generated-frontmatter",
+                    format!("{error}; repair the frontmatter, then run `docgraph frontmatter sync`"),
+                ),
             };
             let location =
                 entity_locations
@@ -137,6 +140,97 @@ impl<'a> Validator<'a> {
                 message,
                 location,
             });
+        }
+        report
+    }
+
+    /// Reports configured instruction blocks and skill bundles that differ from what
+    /// this CLI and ontology would emit. Empty when `[agent_instructions].validate` is
+    /// false. Kept apart from corpus validation, so mutations do not depend on it.
+    pub fn validate_agent_guidance(
+        repository: &Repository,
+        config: &RepositoryConfig,
+    ) -> ValidationReport {
+        let settings = &config.project.agent_instructions;
+        let mut report = ValidationReport::default();
+        if !settings.validate {
+            return report;
+        }
+        let mut push = |code: &'static str, path: PathBuf, message: String| {
+            report.diagnostics.push(ValidationDiagnostic {
+                severity: DiagnosticSeverity::Error,
+                code,
+                message,
+                location: ValidationLocation { path, span: None },
+            });
+        };
+        const SYNC: &str = "run `docgraph instructions sync`";
+        let project_file = repository
+            .project_file()
+            .strip_prefix(repository.root())
+            .map_or_else(|_| repository.project_file(), Path::to_path_buf);
+        match crate::InstructionService::new(repository, config).and_then(|service| service.check())
+        {
+            Ok(statuses) => {
+                for (path, status) in statuses {
+                    let (code, message) = match status {
+                        crate::InstructionStatus::Current => continue,
+                        crate::InstructionStatus::Missing => (
+                            "missing-agent-instructions",
+                            format!("generated agent instruction block is missing; {SYNC}"),
+                        ),
+                        crate::InstructionStatus::Stale => (
+                            "stale-agent-instructions",
+                            format!("generated agent instruction block is stale; {SYNC}"),
+                        ),
+                        crate::InstructionStatus::Malformed => (
+                            "malformed-agent-instructions",
+                            format!(
+                                "agent instruction markers are malformed; leave one begin and end marker pair, then {SYNC}"
+                            ),
+                        ),
+                    };
+                    push(code, path, message);
+                }
+            }
+            Err(error) => push(
+                "unreadable-agent-instructions",
+                project_file.clone(),
+                format!("agent instruction targets could not be checked: {error}"),
+            ),
+        }
+        match crate::PortableSkillService::new(repository, &settings.skill_targets)
+            .and_then(|service| service.check())
+        {
+            Ok(statuses) => {
+                for (path, status) in statuses {
+                    let (code, message) = match status {
+                        crate::PortableSkillStatus::Current => continue,
+                        crate::PortableSkillStatus::Missing => (
+                            "missing-agent-skill",
+                            format!("portable skill bundle is missing files; {SYNC}"),
+                        ),
+                        crate::PortableSkillStatus::Modified => (
+                            "modified-agent-skill",
+                            format!(
+                                "portable skill bundle differs from this docgraph release; {SYNC}"
+                            ),
+                        ),
+                        crate::PortableSkillStatus::Incompatible => (
+                            "incompatible-agent-skill",
+                            format!(
+                                "portable skill bundle was installed by a different docgraph release; {SYNC}"
+                            ),
+                        ),
+                    };
+                    push(code, path, message);
+                }
+            }
+            Err(error) => push(
+                "unreadable-agent-skill",
+                project_file.clone(),
+                format!("portable skill targets could not be checked: {error}"),
+            ),
         }
         report
     }

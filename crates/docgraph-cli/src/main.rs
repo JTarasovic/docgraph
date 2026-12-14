@@ -991,6 +991,7 @@ fn initialize(
                         .into_iter()
                         .map(SkillTarget::from)
                         .collect(),
+                    validate: true,
                 },
                 validation: ValidationConfig::default(),
                 references: Vec::new(),
@@ -1859,6 +1860,7 @@ fn complete_description_json(config: &RepositoryConfig) -> JsonValue {
             "agent_instructions": {
                 "targets": config.project.agent_instructions.targets.iter().map(|target| json_path(target)).collect::<Vec<_>>(),
                 "skill_targets": config.project.agent_instructions.skill_targets.iter().map(skill_target_json).collect::<Vec<_>>(),
+                "validate": config.project.agent_instructions.validate,
             },
             "validation": {
                 "broken_internal_links": severity_name(config.project.validation.broken_internal_links),
@@ -2677,12 +2679,14 @@ fn validate(changes: Option<&str>, json_output: bool) -> Result<(), CliError> {
         &context.corpus,
         &context.graph,
     );
+    let guidance = Validator::validate_agent_guidance(&context.repository, &context.config);
     let logic_error = QueryEngine::new(&context.config, &context.graph)
         .and_then(|engine| engine.validate())
         .err();
     let mut diagnostics: Vec<_> = report
         .diagnostics
         .iter()
+        .chain(&guidance.diagnostics)
         .map(|diagnostic| {
             json!({
                 "severity": severity_name(diagnostic.severity),
@@ -2721,6 +2725,7 @@ fn validate(changes: Option<&str>, json_output: bool) -> Result<(), CliError> {
         }));
     }
     let valid = report.is_valid()
+        && guidance.is_valid()
         && logic_error.is_none()
         && change_report
             .as_ref()
@@ -2731,8 +2736,13 @@ fn validate(changes: Option<&str>, json_output: bool) -> Result<(), CliError> {
         println!("valid");
     } else {
         for diagnostic in &diagnostics {
+            let location = match (diagnostic["path"].as_str(), diagnostic["line"].as_u64()) {
+                (Some(path), Some(line)) => format!("{path}:{line}: "),
+                (Some(path), None) => format!("{path}: "),
+                (None, _) => String::new(),
+            };
             println!(
-                "{}: {}: {}",
+                "{}: {}: {location}{}",
                 diagnostic["severity"].as_str().unwrap_or("error"),
                 diagnostic["code"].as_str().unwrap_or("validation"),
                 diagnostic["message"].as_str().unwrap_or_default()

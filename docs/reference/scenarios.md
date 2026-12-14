@@ -495,6 +495,9 @@ Verify:
 - generated `AGENTS.md` / `CLAUDE.md` block is current
 - managed instruction block updates idempotently
 - `instructions check` fails for missing, stale, or malformed blocks without writing
+- `validate` reports drifted instruction blocks and skill bundles as diagnostics that
+  name the file and `instructions sync`, unless `[agent_instructions].validate` is
+  false
 - `instructions sync --dry-run` shows the exact prospective patch
 - instruction maintenance reports missing, modified, or incompatible portable
   skills, previews repair, and preserves repository-local extension files

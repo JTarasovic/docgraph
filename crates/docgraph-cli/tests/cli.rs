@@ -1014,6 +1014,106 @@ fn change_validation_allows_prose_and_rejects_illegal_state_jumps() {
 }
 
 #[test]
+fn validate_reports_generated_guidance_drift_until_synced_or_opted_out() {
+    let fixture = Fixture::copy("synthetic");
+    let guidance_codes = |output: &std::process::Output| -> Vec<(String, String, String)> {
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        report["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic["code"].as_str().is_some_and(|code| {
+                    code.ends_with("-agent-instructions") || code.ends_with("-agent-skill")
+                })
+            })
+            .map(|diagnostic| {
+                (
+                    diagnostic["code"].as_str().unwrap().to_owned(),
+                    diagnostic["path"].as_str().unwrap().to_owned(),
+                    diagnostic["message"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    assert!(guidance_codes(&fixture.run(&["--json", "validate"])).is_empty());
+
+    let agents = fixture.0.join("AGENTS.md");
+    let agents_source = fs::read_to_string(&agents).unwrap();
+    let block_end = "<!-- docgraph:agent-instructions:end -->";
+    assert!(agents_source.contains(block_end));
+    fs::write(
+        &agents,
+        agents_source.replace(block_end, &format!("Hand edit.\n{block_end}")),
+    )
+    .unwrap();
+    fs::remove_file(fixture.0.join("CLAUDE.md")).unwrap();
+    let manifest = fixture.0.join("skills/docgraph/skill.toml");
+    let manifest_source = fs::read_to_string(&manifest).unwrap();
+    fs::write(
+        &manifest,
+        manifest_source.replace(env!("CARGO_PKG_VERSION"), "0.0.0"),
+    )
+    .unwrap();
+
+    let drifted = fixture.run(&["--json", "validate"]);
+    assert!(!drifted.status.success());
+    let drift = guidance_codes(&drifted);
+    let summary: Vec<_> = drift
+        .iter()
+        .map(|(code, path, _)| (code.as_str(), path.as_str()))
+        .collect();
+    assert_eq!(
+        summary,
+        [
+            ("stale-agent-instructions", "AGENTS.md"),
+            ("missing-agent-instructions", "CLAUDE.md"),
+            ("incompatible-agent-skill", "skills/docgraph"),
+        ]
+    );
+    assert!(
+        drift
+            .iter()
+            .all(|(_, _, message)| message.contains("`docgraph instructions sync`"))
+    );
+    let text = fixture.run(&["validate"]);
+    assert!(!text.status.success());
+    assert!(String::from_utf8_lossy(&text.stdout).contains(
+        "error: stale-agent-instructions: AGENTS.md: generated agent instruction block is stale"
+    ));
+
+    let project = fixture.0.join(".docgraph/project.toml");
+    let project_source = fs::read_to_string(&project).unwrap();
+    fs::write(
+        &project,
+        project_source.replace(
+            "skill_targets = [\"skills/docgraph\"]",
+            "skill_targets = [\"skills/docgraph\"]\nvalidate = false",
+        ),
+    )
+    .unwrap();
+    let described: Value =
+        serde_json::from_slice(&fixture.run(&["--json", "describe", "--all"]).stdout).unwrap();
+    assert_eq!(
+        described["project"]["agent_instructions"]["validate"],
+        false
+    );
+    let opted_out = fixture.run(&["--json", "validate"]);
+    assert!(guidance_codes(&opted_out).is_empty());
+    fs::write(&project, project_source).unwrap();
+
+    let synced = fixture.run(&["instructions", "sync"]);
+    assert!(synced.status.success());
+    let clean = fixture.run(&["validate"]);
+    assert!(
+        clean.status.success(),
+        "stdout: {} stderr: {}",
+        String::from_utf8_lossy(&clean.stdout),
+        String::from_utf8_lossy(&clean.stderr)
+    );
+}
+
+#[test]
 fn semantic_review_reports_text_and_structured_graph_changes() {
     let fixture = Fixture::copy("synthetic");
     commit_fixture(&fixture);

@@ -2,7 +2,7 @@
 
 id = "plan:establish-v1-compatibility-contract"
 type = "plan"
-state = "proposed"
+state = "active"
 
 [properties]
 title = "Establish the v1 compatibility contract"

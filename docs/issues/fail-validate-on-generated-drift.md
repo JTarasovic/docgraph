@@ -2,7 +2,7 @@
 
 id = "issue:fail-validate-on-generated-drift"
 type = "issue"
-state = "open"
+state = "resolved"
 
 [properties]
 title = "Fail validation when generated guidance or frontmatter drifts"

@@ -1047,6 +1047,9 @@ portable skill bundle at each configured target. With no skill targets, no bundl
 installed or checked. Check distinguishes a missing bundle, modified managed
 content, and an incompatible skill/CLI contract. Sync previews and replaces only
 the known managed skill files; additional repository-local files are preserved.
+`docgraph validate` runs the same checks by default and fails on drift, so CI catches
+stale guidance without a separate step; `[agent_instructions].validate = false` is the
+deliberate opt-out.
 Content outside a valid marker pair is preserved byte-for-byte.
 Malformed or ambiguous markers cause refusal rather than guessed repair. Manual edits
 inside the managed block are replaced only by an explicit `sync`, which uses the same

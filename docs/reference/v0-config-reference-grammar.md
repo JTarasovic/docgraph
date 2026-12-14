@@ -1255,6 +1255,11 @@ corpus. It accepts changes equivalent to supported mutations, including a sequen
 of configured workflow transitions, while rejecting unsupported identity, state,
 and surviving-section-ID changes. Ordinary prose changes are unrestricted.
 
+`docgraph validate` prints `valid` or one line per diagnostic in the form
+`<severity>: <code>: <path>[:<line>]: <message>`. With `--json` it reports `valid`
+and a `diagnostics` array whose entries carry `severity`, `code`, `message`, and
+`path`, plus `line` and `column` when the diagnostic has a source location.
+
 `docgraph review <git-ref>` reports graph-level changes between that Git corpus and
 the current worktree. Text and JSON output distinguish entity additions, removals,
 moves, and type changes; workflow states; individual properties; stable-section
@@ -1349,7 +1354,9 @@ authored directly.
 
 `docgraph frontmatter sync` inserts or replaces the reserved table structurally and
 supports `--dry-run`. `frontmatter check` is read-only. Missing, malformed, stale, or
-unsupported generated tables fail validation. Other frontmatter is preserved.
+unsupported generated tables fail validation with `missing-generated-frontmatter`,
+`stale-generated-frontmatter`, or `malformed-generated-frontmatter`, each naming
+`docgraph frontmatter sync`. Other frontmatter is preserved.
 
 Documents beginning with YAML frontmatter in `---` fences are recognized before
 Markdown heading parsing. Validation reports `yaml-frontmatter`, identifies TOML in
@@ -1473,6 +1480,20 @@ the exact compatible `cli_version`, and the managed payload filenames. The CLI
 embeds that canonical payload. `instructions check` reports each configured bundle as
 `current`, `missing`, `modified`, or `incompatible`; its JSON result includes a
 `skills` array with each target's `path` and `status`.
+
+`docgraph validate` performs the same read-only checks and reports every non-current
+target as an error diagnostic whose `path` is the instruction target or skill target
+directory and whose message names `docgraph instructions sync`:
+`missing-agent-instructions`, `stale-agent-instructions`,
+`malformed-agent-instructions`, `missing-agent-skill`, `modified-agent-skill`, and
+`incompatible-agent-skill`. A target that cannot be read reports
+`unreadable-agent-instructions` or `unreadable-agent-skill` against
+`.docgraph/project.toml`. Because a bundle's `cli_version` must equal the running
+CLI's, upgrading docgraph without running `instructions sync` fails validation.
+`[agent_instructions].validate` defaults to `true`; setting it to `false` is the
+deliberate opt-out that removes these diagnostics from `validate`. It does not change
+`instructions check` or generated-frontmatter validation, and `describe --all --json`
+reports it as `agent_instructions.validate`.
 
 `instructions sync --dry-run` includes exact skill-file patches without writing.
 Applying sync creates or replaces only the manifest's CLI-owned files under each
