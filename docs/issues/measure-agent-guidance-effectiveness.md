@@ -23,6 +23,10 @@ target = "plan:evaluate-agent-guidance"
 schema_version = 1
 
 [[docgraph_generated.backlinks]]
+source = "milestone:v1-0#s-T1CMMMPHPV"
+target = "docs/issues/measure-agent-guidance-effectiveness.md"
+
+[[docgraph_generated.backlinks]]
 source = "plan:evaluate-agent-guidance#s-9PTP5ES6XR"
 target = "docs/issues/measure-agent-guidance-effectiveness.md"
 

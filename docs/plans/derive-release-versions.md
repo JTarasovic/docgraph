@@ -2,7 +2,7 @@
 
 id = "plan:derive-release-versions"
 type = "plan"
-state = "active"
+state = "completed"
 
 [properties]
 title = "Derive release versions from commits"
@@ -38,6 +38,10 @@ source = "plan:derive-release-versions"
 type = "contains"
 target = "task:derive-release-version"
 
+[[docgraph_generated.backlinks]]
+source = "milestone:v1-0#s-XHXCWTTW9K"
+target = "docs/plans/derive-release-versions.md"
+
 +++
 <a id="s-F24PPWCYVM"></a>
 # Derive release versions from commits
@@ -66,3 +70,8 @@ of [the release workflow](../reference/release-workflow.md).
 The plan is complete when the next release is prepared from a derived version that the
 author only confirmed, and the 0.x and override paths are covered by tests or a
 scripted rehearsal.
+
+Completed with v0.8.0: `mise run release-version` derived 0.8.0 from the commits
+since v0.7.1, and `mise run release-prepare --execute` prepared it with no override
+(#99). `mise run check` rehearses the 0.x, post-1.0, and empty-range rules, and the
+override path was exercised during implementation (#98).
