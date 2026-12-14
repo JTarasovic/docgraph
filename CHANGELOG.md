@@ -7,6 +7,36 @@ All notable changes to docgraph are documented here. The format follows
 ## [Unreleased]
 
 <!-- git-cliff: end of header -->
+## [0.7.0] - 2026-12-14
+
+### Added
+
+- A `skill_targets` entry in `project.toml` may now be a table that adds frontmatter
+  keys to that target's `SKILL.md`, for example
+  `{ path = ".claude/skills/docgraph", frontmatter = { model = "haiku" } }`. Bare paths
+  keep working, and `instructions check` treats a hand edit to a configured key as
+  `modified` (#76).
+
+### Changed
+
+- **Breaking:** Linux builds now require glibc 2.38 or newer (Ubuntu 24.04, Debian 13,
+  RHEL 10). Ubuntu 22.04, Debian 12 and RHEL 9 are no longer supported; CI checks
+  that the Linux CLI and runtime stay within this floor (#87).
+- HTTPS requests to external sources now verify certificates against the operating
+  system's trust store instead of a bundled root list, so certificate authorities
+  installed on the machine (such as a corporate proxy's) are trusted (#84).
+- Updated the bundled SQLite through rusqlite 0.44 (#85).
+
+### Fixed
+
+- A docgraph installed with mise on Windows now finds its logic runtime. mise copies
+  `docgraph.exe` into a `.mise-bins` subdirectory, so the runtime is now also looked
+  for one directory above the executable (#79, #89).
+- Without `--name`, `docgraph init` names the project after the `origin` remote or the
+  repository directory instead of the current worktree's directory (#74).
+- `docgraph init` on Windows writes paths in `project.toml` with forward slashes, so
+  the committed configuration also works on Linux (#77).
+
 ## [0.6.0] - 2026-12-11
 
 ### Added
@@ -129,7 +159,8 @@ All notable changes to docgraph are documented here. The format follows
 - Published the first docgraph CLI with graph validation, querying, managed mutations,
   and native Windows and Linux release bundles.
 
-[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.6.0..HEAD
+[Unreleased]: https://github.com/JTarasovic/docgraph/compare/v0.7.0..HEAD
+[0.7.0]: https://github.com/JTarasovic/docgraph/compare/v0.6.0..v0.7.0
 [0.6.0]: https://github.com/JTarasovic/docgraph/compare/v0.5.1..v0.6.0
 [0.5.1]: https://github.com/JTarasovic/docgraph/compare/v0.5.0..v0.5.1
 [0.5.0]: https://github.com/JTarasovic/docgraph/compare/v0.4.1..v0.5.0
