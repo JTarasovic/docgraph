@@ -88,3 +88,10 @@ relations, and lifecycle changes. Inspect the model with `docgraph describe`,
 preview substantial changes with `--dry-run`, and run `docgraph validate` before
 committing. The release skill source lives in `.agents/skills/docgraph/SKILL.md`; repository
 guidance lives in `AGENTS.md`.
+
+Record graph state in the pull request that does the work, not in a follow-up: transition
+the task, resolve the issue it settles, complete the plan when this was its last work, and
+update milestone or plan prose the change makes stale. Write a plan's or task's completion
+condition so the implementing change can meet it; evidence that needs a published release
+belongs in the [release workflow](docs/reference/release-workflow.md), not in a completion
+condition.
