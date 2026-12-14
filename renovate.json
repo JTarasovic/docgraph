@@ -28,6 +28,13 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "These container images set the Linux glibc floor: debian builds the logic runtime and almalinux smoke-tests releases at glibc 2.34. A new major release raises its glibc, so moving the floor is a deliberate change, not an update",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["debian", "almalinux"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Treat 0.x crate minor updates as breaking, as Cargo's semver does",
       "matchManagers": ["cargo"],
       "matchCurrentVersion": "/^0\\./",

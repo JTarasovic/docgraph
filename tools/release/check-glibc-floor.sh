@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Fail when a Linux binary needs a newer glibc than docgraph supports.
+#
+# The floor is glibc 2.34 (RHEL 9, Ubuntu 22.04, Debian 12). A binary needs the
+# highest GLIBC_ version it references without the WEAK flag; a weak reference,
+# such as Rust std's optional pidfd_spawnp, still loads on an older glibc.
+set -euo pipefail
+
+floor=${GLIBC_FLOOR:-2.34}
+(($# > 0)) || {
+    echo "usage: $0 BINARY..." >&2
+    exit 2
+}
+
+status=0
+for binary in "$@"; do
+    required=$(
+        readelf --version-info --wide "$binary" |
+            awk '/Name: GLIBC_[0-9.]+/ && /Flags: none/ {
+                for (i = 1; i < NF; i++) if ($i == "Name:") { sub(/^GLIBC_/, "", $(i + 1)); print $(i + 1) }
+            }' |
+            sort -V |
+            tail -n 1
+    )
+    if [[ -z $required ]]; then
+        echo "$binary: no glibc version requirement found" >&2
+        status=1
+    elif [[ $(printf '%s\n%s\n' "$required" "$floor" | sort -V | tail -n 1) != "$floor" ]]; then
+        echo "$binary: needs glibc $required, above the supported floor $floor" >&2
+        status=1
+    else
+        echo "$binary: needs glibc $required (floor $floor)"
+    fi
+done
+exit "$status"

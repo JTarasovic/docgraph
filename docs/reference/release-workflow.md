@@ -51,6 +51,13 @@ immutable vMAJOR.MINOR.PATCH tag. Each contains the CLI, matching native logic r
 project and third-party licenses, README, and portable skill. Each archive has a
 SHA-256 checksum and passes a clean-install smoke test on its native runner.
 
+The Linux archive runs on glibc 2.34 or newer (RHEL 9, Ubuntu 22.04, Debian 12, and
+later). `tools/release/check-glibc-floor.sh` enforces this: CI runs it on the CLI, and
+the logic-runtime workflow on the runtime it builds in a Debian 12 container. The
+release smoke test runs the Linux archive in an AlmaLinux 9 container, which has that
+glibc. The runner images can therefore change without moving the floor; moving it is
+a decision, and Renovate does not offer major updates of those two images.
+
 The same tag also publishes a signed `packslip.sigstore.json` manifest as a release
 asset so docgraph installs through mise's packslip backend
 (`mise use packslip:github.com/JTarasovic/docgraph`). The manifest is an additional
