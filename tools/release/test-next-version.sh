@@ -33,7 +33,7 @@ history() {
 
 expect() {
     local name=$1 expected=$2 repository=$3 actual
-    if actual=$("$next_version" "$repository" 2>"$scratch/stderr"); then :; else actual="(refused)"; fi
+    if actual=$(bash "$next_version" "$repository" 2>"$scratch/stderr"); then :; else actual="(refused)"; fi
     if [[ $actual == "$expected" ]]; then
         echo "ok   $name: $actual"
     else

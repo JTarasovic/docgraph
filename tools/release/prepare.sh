@@ -15,7 +15,7 @@ for argument in "$@"; do
     esac
 done
 
-derived=$("$(dirname "${BASH_SOURCE[0]}")/next-version.sh")
+derived=$(bash "$(dirname "${BASH_SOURCE[0]}")/next-version.sh")
 if [[ -z $override ]]; then
     version=$derived
     echo "release version: $version (derived from commits)"
