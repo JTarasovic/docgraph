@@ -34,6 +34,10 @@ source = "task:decide-v1-compatibility-policy"
 type = "required_by"
 target = "task:define-v1-release-contract"
 
+[[docgraph_generated.backlinks]]
+source = "decision:derive-release-version#s-NPG37AX58X"
+target = "docs/tasks/decide-v1-compatibility-policy.md"
+
 +++
 <a id="s-2NPAES2VJ0"></a>
 # Decide the v1 compatibility policy

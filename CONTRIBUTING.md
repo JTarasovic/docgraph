@@ -15,6 +15,12 @@ in `committed.toml`; validate a proposed title with:
 ```
 
 CI validates both changed commits and pull-request titles.
+The type is also a version decision: release preparation derives the next version from
+these subjects ([decision:derive-release-version](docs/decisions/derive-release-version.md)).
+`feat` is a minor bump and every other type a patch bump. Mark a breaking change with `!`
+in the title, such as `feat(cli)!: rename --changes`; before 1.0 it is a minor bump,
+from 1.0 a major one. Only `!` or a `BREAKING CHANGE:` trailer counts, so do not start
+a body line with that phrase when quoting upstream release notes.
 
 ## Building from source
 
