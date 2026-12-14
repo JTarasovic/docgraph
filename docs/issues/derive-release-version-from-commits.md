@@ -27,11 +27,19 @@ target = "decision:derive-release-version"
 type = "affects"
 target = "task:derive-release-version"
 
+[[relations]]
+type = "affects"
+target = "plan:derive-release-versions"
+
 [docgraph_generated]
 schema_version = 1
 
 [[docgraph_generated.backlinks]]
 source = "decision:derive-release-version#s-9W2V4WS3MQ"
+target = "docs/issues/derive-release-version-from-commits.md"
+
+[[docgraph_generated.backlinks]]
+source = "plan:derive-release-versions#s-F24PPWCYVM"
 target = "docs/issues/derive-release-version-from-commits.md"
 
 +++

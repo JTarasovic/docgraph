@@ -16,8 +16,8 @@ type = "implements"
 target = "reference:release-workflow"
 
 [[relations]]
-type = "required_for"
-target = "milestone:v1-0"
+type = "part_of"
+target = "plan:derive-release-versions"
 
 [docgraph_generated]
 schema_version = 1

@@ -54,6 +54,10 @@ source = "issue:derive-release-version-from-commits#s-N0XZ4BZCK6"
 target = "docs/reference/release-workflow.md"
 
 [[docgraph_generated.backlinks]]
+source = "plan:derive-release-versions#s-E50FJNDX7P"
+target = "docs/reference/release-workflow.md"
+
+[[docgraph_generated.backlinks]]
 source = "task:derive-release-version#s-3JD8DX078D"
 target = "docs/reference/release-workflow.md"
 

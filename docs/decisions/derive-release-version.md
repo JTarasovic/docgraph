@@ -16,6 +16,11 @@ predicate = "affects"
 target = "decision:derive-release-version"
 
 [[docgraph_generated.incoming]]
+source = "plan:derive-release-versions"
+predicate = "implements"
+target = "decision:derive-release-version"
+
+[[docgraph_generated.incoming]]
 source = "task:derive-release-version"
 predicate = "implements"
 target = "decision:derive-release-version"
@@ -28,7 +33,16 @@ target = "issue:derive-release-version-from-commits"
 [[docgraph_generated.inverses]]
 source = "decision:derive-release-version"
 type = "implemented_by"
+target = "plan:derive-release-versions"
+
+[[docgraph_generated.inverses]]
+source = "decision:derive-release-version"
+type = "implemented_by"
 target = "task:derive-release-version"
+
+[[docgraph_generated.backlinks]]
+source = "plan:derive-release-versions#s-F24PPWCYVM"
+target = "docs/decisions/derive-release-version.md"
 
 [[docgraph_generated.backlinks]]
 source = "task:derive-release-version#s-RH9BY23MNQ"
