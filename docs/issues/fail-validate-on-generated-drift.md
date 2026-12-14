@@ -27,6 +27,10 @@ target = "task:fail-validate-on-generated-drift"
 schema_version = 1
 
 [[docgraph_generated.backlinks]]
+source = "milestone:v1-0#s-XHXCWTTW9K"
+target = "docs/issues/fail-validate-on-generated-drift.md"
+
+[[docgraph_generated.backlinks]]
 source = "task:fail-validate-on-generated-drift#s-QYS8C8E9BT"
 target = "docs/issues/fail-validate-on-generated-drift.md"
 

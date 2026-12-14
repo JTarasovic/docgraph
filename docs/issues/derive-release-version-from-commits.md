@@ -39,6 +39,10 @@ source = "decision:derive-release-version#s-9W2V4WS3MQ"
 target = "docs/issues/derive-release-version-from-commits.md"
 
 [[docgraph_generated.backlinks]]
+source = "milestone:v1-0#s-XHXCWTTW9K"
+target = "docs/issues/derive-release-version-from-commits.md"
+
+[[docgraph_generated.backlinks]]
 source = "plan:derive-release-versions#s-F24PPWCYVM"
 target = "docs/issues/derive-release-version-from-commits.md"
 

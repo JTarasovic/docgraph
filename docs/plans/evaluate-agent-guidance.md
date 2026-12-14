@@ -58,6 +58,10 @@ source = "plan:evaluate-agent-guidance"
 type = "contains"
 target = "task:run-agent-guidance-evals-in-ci"
 
+[[docgraph_generated.backlinks]]
+source = "milestone:v1-0#s-T1CMMMPHPV"
+target = "docs/plans/evaluate-agent-guidance.md"
+
 +++
 <a id="s-9PTP5ES6XR"></a>
 # Evaluate shipped agent guidance
