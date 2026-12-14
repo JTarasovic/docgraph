@@ -5,7 +5,10 @@ archive=$(realpath "${1:?Pass a native release archive}")
 version=${2:?Pass the expected release tag}
 scratch=$(mktemp -d)
 case "$archive" in
-    *.zip) unzip -q "$archive" -d "$scratch"; binary="$scratch/docgraph.exe" ;;
+    # Windows runner images no longer ship unzip, and Git Bash's GNU tar cannot read zip
+    # archives. Windows' own bsdtar can.
+    *.zip) "${SYSTEMROOT:?Zip archives are smoke-tested on Windows}/System32/tar.exe" \
+        -xf "$archive" -C "$scratch"; binary="$scratch/docgraph.exe" ;;
     *.tar.gz) tar -xzf "$archive" -C "$scratch"; binary="$scratch/$(basename "${archive%.tar.gz}")/docgraph" ;;
     *) exit 1 ;;
 esac
