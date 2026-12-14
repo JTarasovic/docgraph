@@ -31,9 +31,11 @@ wildcards = "allow"
 # `cargo deny check` clean; any *new* duplicate fails the build instead of emitting
 # an unread warning.
 skip = [
+  { crate = "base64@0.22", reason = "reqwest 0.12 is on base64 0.22; hyper-util has moved to 0.23." },
   { crate = "getrandom@0.2", reason = "Pulled in by ring; our direct path uses getrandom 0.4." },
-  { crate = "syn@3", reason = "Only clap_derive is on syn 3; the rest of the tree is on syn 2." },
-  { crate = "windows-sys@0.52", reason = "Older transitive Windows bindings alongside the current 0.61." },
+  { crate = "windows-link@0.2", reason = "Comes with windows-sys 0.61, skipped below." },
+  { crate = "windows-sys@0.52", reason = "Pulled in by ring, alongside the current 0.101." },
+  { crate = "windows-sys@0.61", reason = "mio, socket2 and winapi-util are on 0.61; anstyle has moved to 0.101." },
 ]
 
 [sources]
