@@ -57,6 +57,11 @@ release where the datasource exposes a release timestamp, except
 are taken as soon as they are published. Periodic lockfile maintenance catches
 transitive Cargo changes.
 
+Renovate merges non-major updates and lockfile maintenance itself, squashing them
+through GitHub's auto-merge once the required checks pass. Updates that need review
+or manual steps are left to the maintainer: major and 0.x minor updates, cargo-dist,
+and the native runtime inputs.
+
 GitHub Actions remain pinned to full commit digests with readable version
 comments. Renovate updates the digest and comment together, and trusts the comment
 as the pin's version, so a wrong comment turns into a wrong update. zizmor's
