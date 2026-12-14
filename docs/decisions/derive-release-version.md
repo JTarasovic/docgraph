@@ -1,0 +1,75 @@
++++
+
+id = "decision:derive-release-version"
+type = "decision"
+state = "proposed"
+
+[properties]
+title = "Derive the release version from conventional commits"
+
+[docgraph_generated]
+schema_version = 1
+
+[[docgraph_generated.incoming]]
+source = "issue:derive-release-version-from-commits"
+predicate = "affects"
+target = "decision:derive-release-version"
+
+[[docgraph_generated.incoming]]
+source = "task:derive-release-version"
+predicate = "implements"
+target = "decision:derive-release-version"
+
+[[docgraph_generated.inverses]]
+source = "decision:derive-release-version"
+type = "affected_by"
+target = "issue:derive-release-version-from-commits"
+
+[[docgraph_generated.inverses]]
+source = "decision:derive-release-version"
+type = "implemented_by"
+target = "task:derive-release-version"
+
+[[docgraph_generated.backlinks]]
+source = "task:derive-release-version#s-RH9BY23MNQ"
+target = "docs/decisions/derive-release-version.md"
+
++++
+<a id="s-APDQQJ57GS"></a>
+# Derive the release version from conventional commits
+
+<a id="s-9W2V4WS3MQ"></a>
+## Context
+
+[Release workflow ownership](release-workflow-ownership.md) makes cargo-release own
+"explicit version preparation": the release author picks a numeric version and passes
+it to `cargo release <version>`. Commit subjects and squash-merged pull-request titles
+are already enforced as Conventional Commits by `committed.toml`, so the information
+needed to compute the SemVer bump exists and is trustworthy, but nothing uses it. Picking
+the number by hand is a judgment step that can produce the wrong bump
+([issue](../issues/derive-release-version-from-commits.md)).
+
+<a id="s-NPG37AX58X"></a>
+## Decision
+
+Derive the proposed release version from the conventional-commit history since the
+latest stable tag: `feat` is a minor bump, `fix` is a patch bump, and `!` or a
+`BREAKING CHANGE` footer is a major bump. While the product is below 1.0, a breaking
+change bumps the minor version, as Cargo's 0.x SemVer convention treats it. The release
+author confirms the derived version rather than inventing one, and may override it
+explicitly when they must deviate.
+
+This narrows only the version-selection part of release workflow ownership. cargo-release
+still performs preparation, git-cliff still owns the changelog, and dist still owns
+distribution; the derived number is an input to `cargo release`, not a new authority.
+The tool that computes it (for example git-cliff's bumped-version output or cargo-release
+bump levels) is chosen during implementation, provided it reads the same commit history
+git-cliff uses for the changelog.
+
+<a id="s-WD49KXNVVN"></a>
+## Consequences
+
+The version and the changelog come from one source and cannot disagree. Commit-type
+discipline becomes release-relevant: a mislabelled `fix` that should have been `feat`
+now produces the wrong bump, not just a misfiled changelog entry. The override keeps the
+release author accountable for the final number.

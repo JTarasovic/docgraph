@@ -11,6 +11,11 @@ title = "Release workflow ownership"
 schema_version = 1
 
 [[docgraph_generated.incoming]]
+source = "issue:derive-release-version-from-commits"
+predicate = "affects"
+target = "decision:release-workflow-ownership"
+
+[[docgraph_generated.incoming]]
 source = "task:define-repeatable-release-workflow"
 predicate = "implements"
 target = "decision:release-workflow-ownership"
@@ -22,6 +27,11 @@ target = "decision:release-workflow-ownership"
 
 [[docgraph_generated.inverses]]
 source = "decision:release-workflow-ownership"
+type = "affected_by"
+target = "issue:derive-release-version-from-commits"
+
+[[docgraph_generated.inverses]]
+source = "decision:release-workflow-ownership"
 type = "implemented_by"
 target = "task:define-repeatable-release-workflow"
 
@@ -29,6 +39,14 @@ target = "task:define-repeatable-release-workflow"
 source = "decision:release-workflow-ownership"
 type = "implemented_by"
 target = "task:simplify-release-automation"
+
+[[docgraph_generated.backlinks]]
+source = "decision:derive-release-version#s-9W2V4WS3MQ"
+target = "docs/decisions/release-workflow-ownership.md"
+
+[[docgraph_generated.backlinks]]
+source = "issue:derive-release-version-from-commits#s-N0XZ4BZCK6"
+target = "docs/decisions/release-workflow-ownership.md"
 
 [[docgraph_generated.backlinks]]
 source = "reference:release-workflow#s-VZ0QKNRXQK"

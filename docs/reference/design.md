@@ -15,6 +15,16 @@ predicate = "affects"
 target = "reference:design#s-64KP745XR0"
 
 [[docgraph_generated.incoming]]
+source = "issue:fail-validate-on-generated-drift"
+predicate = "affects"
+target = "reference:design#s-Q30QTKRZQ6"
+
+[[docgraph_generated.incoming]]
+source = "issue:measure-agent-guidance-effectiveness"
+predicate = "affects"
+target = "reference:design#s-Q30QTKRZQ6"
+
+[[docgraph_generated.incoming]]
 source = "issue:search-index-includes-structured-frontmatter"
 predicate = "affects"
 target = "reference:design#s-FDMHXV5Q4Q"
@@ -43,6 +53,11 @@ target = "reference:design#s-B7542FYPRY"
 source = "plan:deliver-external-entity-sources"
 predicate = "implements"
 target = "reference:design#s-WCDD32CNPK"
+
+[[docgraph_generated.incoming]]
+source = "plan:evaluate-agent-guidance"
+predicate = "implements"
+target = "reference:design#s-Q30QTKRZQ6"
 
 [[docgraph_generated.incoming]]
 source = "plan:harden-delivery-integrity"
@@ -213,6 +228,21 @@ target = "task:index-searchable-markdown-content"
 source = "reference:design#s-FEFSK4BQTV"
 type = "implemented_by"
 target = "task:rewrite-project-overview"
+
+[[docgraph_generated.inverses]]
+source = "reference:design#s-Q30QTKRZQ6"
+type = "affected_by"
+target = "issue:fail-validate-on-generated-drift"
+
+[[docgraph_generated.inverses]]
+source = "reference:design#s-Q30QTKRZQ6"
+type = "affected_by"
+target = "issue:measure-agent-guidance-effectiveness"
+
+[[docgraph_generated.inverses]]
+source = "reference:design#s-Q30QTKRZQ6"
+type = "implemented_by"
+target = "plan:evaluate-agent-guidance"
 
 [[docgraph_generated.inverses]]
 source = "reference:design#s-Q30QTKRZQ6"
