@@ -36,6 +36,18 @@ source = ["milestone"]
 target = ["plan", "task"]
 inverse = "required_for"
 
+[relation.concludes]
+description = "The source is the last work before the target milestone; it waits for the milestone's other required work."
+source = ["plan", "task"]
+target = ["milestone"]
+inverse = "concluded_by"
+
+[relation.concluded_by]
+description = "The source milestone's final work is the target; its other required work comes first."
+source = ["milestone"]
+target = ["plan", "task"]
+inverse = "concludes"
+
 [relation.implements]
 description = "The source performs work required by the target."
 source = ["plan", "task"]
