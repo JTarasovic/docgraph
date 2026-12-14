@@ -108,6 +108,14 @@ Validation accepts `working-directory` (default `.`, relative to
 `docgraph validate --changes`. Check out enough history for that ref.
 Validation propagates the CLI exit status.
 
+Validation also fails when generated frontmatter, agent instruction blocks, or
+installed skill bundles differ from what the selected CLI would emit, with no extra
+input. An installed skill bundle records the exact CLI version that wrote it, so a
+repository with skill targets should pin `version` and run `docgraph instructions
+sync` in the change that bumps it; following the latest release fails validation
+after each release until the bundle is synced. A repository that deliberately leaves
+its agent guidance unmanaged sets `[agent_instructions].validate = false`.
+
 The root action always looks up the latest stable docgraph release using the
 SHA-pinned `cardinalby/git-get-release-action` and `token` (the workflow token by
 default). Lookup excludes drafts and prereleases and matches product release

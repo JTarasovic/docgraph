@@ -2,7 +2,7 @@
 
 id = "task:fail-validate-on-generated-drift"
 type = "task"
-state = "backlog"
+state = "done"
 
 [properties]
 title = "Report generated-artifact drift as validation diagnostics"

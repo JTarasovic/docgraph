@@ -285,6 +285,8 @@ impl Default for FrontmatterConfig {
 pub struct AgentInstructionsConfig {
     pub targets: Vec<PathBuf>,
     pub skill_targets: Vec<SkillTarget>,
+    /// Whether `docgraph validate` fails when instruction blocks or skill bundles drift.
+    pub validate: bool,
 }
 
 /// One `[agent_instructions].skill_targets` entry: a bare path, or a table whose
@@ -381,6 +383,7 @@ impl Default for AgentInstructionsConfig {
         Self {
             targets: vec![PathBuf::from("AGENTS.md"), PathBuf::from("CLAUDE.md")],
             skill_targets: Vec::new(),
+            validate: true,
         }
     }
 }
