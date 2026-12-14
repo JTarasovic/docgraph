@@ -1,4 +1,9 @@
 # actionlint runs in quality-gate.yml's `workflows` job and in `mise run workflow-lint`.
+self-hosted-runner:
+  # GitHub-hosted, but newer than actionlint 1.7.12's list of known labels. Remove
+  # once a release knows it.
+  labels:
+    - ubuntu-26.04
 paths:
   # cargo-dist generates release.yml, and `dist generate --check` rejects hand edits.
   # Its findings are fixed through dist-workspace.toml or upstream in cargo-dist.

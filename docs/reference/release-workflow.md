@@ -51,6 +51,17 @@ immutable vMAJOR.MINOR.PATCH tag. Each contains the CLI, matching native logic r
 project and third-party licenses, README, and portable skill. Each archive has a
 SHA-256 checksum and passes a clean-install smoke test on its native runner.
 
+The Linux archive runs on glibc 2.38 or newer (Ubuntu 24.04, Debian 13, RHEL 10, and
+later). aws-lc, the TLS crypto provider since reqwest 0.13, sets that floor: it calls
+`sscanf` and `strtol` with `_GNU_SOURCE`, which glibc 2.38's headers bind to
+`__isoc23_` symbols. `tools/release/check-glibc-floor.sh` enforces the floor and names
+the symbols that break it. CI runs it on the CLI, built on the same runner image as
+cargo-dist's Linux release build, and the logic-runtime workflow runs it on the
+runtime, which it builds in an Ubuntu 24.04 container so the runner image does not
+decide the runtime's glibc. The release smoke test runs the Linux archive in an Ubuntu
+24.04 container, the oldest maintained LTS that meets the floor. Moving to a newer
+container image is a decision, so Renovate does not offer their major updates.
+
 The same tag also publishes a signed `packslip.sigstore.json` manifest as a release
 asset so docgraph installs through mise's packslip backend
 (`mise use packslip:github.com/JTarasovic/docgraph`). The manifest is an additional

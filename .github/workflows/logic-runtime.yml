@@ -21,25 +21,35 @@ env:
 
 jobs:
   linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
+    # The container's toolchain, not the runner's, sets the oldest glibc the runtime
+    # loads on, so the runner can move freely. Ubuntu 24.04 builds within the 2.38
+    # floor that the check below enforces.
+    container: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
     timeout-minutes: 20
     permissions:
       attestations: write
       contents: read
       id-token: write
     steps:
+      # Before checkout, which needs git in the container to clone rather than
+      # download an archive.
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends \
+            binutils bison ca-certificates cmake flex g++ git libsqlite3-dev ninja-build
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes bison cmake flex libsqlite3-dev ninja-build
-
       - name: Build runtime
         run: bash tools/logic-runtime/build-linux.sh
+
+      - name: Check glibc floor
+        run: bash tools/release/check-glibc-floor.sh target/logic-runtime/linux-x86_64/docgraph-logic-runtime
 
       - name: Smoke-test runtime
         shell: bash
@@ -107,7 +117,7 @@ jobs:
     needs:
       - linux
       - windows
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       attestations: write

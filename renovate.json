@@ -28,6 +28,13 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "The ubuntu 24.04 container builds the logic runtime within the glibc 2.38 floor and smoke-tests releases on the oldest LTS glibc above it. A new major release raises its glibc, so moving to one is a deliberate change, not an update",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["ubuntu"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Treat 0.x crate minor updates as breaking, as Cargo's semver does",
       "matchManagers": ["cargo"],
       "matchCurrentVersion": "/^0\\./",

@@ -8,15 +8,11 @@ on:
 permissions:
   contents: read
 jobs:
-  smoke:
-    strategy:
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            archive: docgraph-cli-x86_64-unknown-linux-gnu.tar.gz
-          - runner: windows-2025
-            archive: docgraph-cli-x86_64-pc-windows-msvc.zip
-    runs-on: ${{ matrix.runner }}
+  linux:
+    runs-on: ubuntu-26.04
+    # Ubuntu 24.04's glibc 2.39 is the oldest in a maintained LTS that meets the 2.38
+    # floor, so the archive is tested where an older-glibc failure would show.
+    container: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +25,23 @@ jobs:
       - name: Smoke-test clean archive
         shell: bash
         env:
-          ARCHIVE: target/distrib/${{ matrix.archive }}
+          ARCHIVE: target/distrib/docgraph-cli-x86_64-unknown-linux-gnu.tar.gz
+          VERSION: ${{ fromJson(inputs.plan).announcement_tag }}
+        run: bash tools/release/smoke.sh "$ARCHIVE" "$VERSION"
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: artifacts-build-local-*
+          path: target/distrib
+          merge-multiple: true
+      - name: Smoke-test clean archive
+        shell: bash
+        env:
+          ARCHIVE: target/distrib/docgraph-cli-x86_64-pc-windows-msvc.zip
           VERSION: ${{ fromJson(inputs.plan).announcement_tag }}
         run: bash tools/release/smoke.sh "$ARCHIVE" "$VERSION"
