@@ -3,6 +3,7 @@
 [![CI](https://github.com/JTarasovic/docgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/JTarasovic/docgraph/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/JTarasovic/docgraph?sort=semver)](https://github.com/JTarasovic/docgraph/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/JTarasovic/docgraph)
 
 docgraph makes an arbitrary ontology enforceable in an ordinary Git repository.
 
