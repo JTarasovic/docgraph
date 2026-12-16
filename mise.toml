@@ -9,7 +9,7 @@ DOCGRAPH_LOGIC_RUNTIME = { default = "{{config_root}}/target/logic-runtime/{{os(
 
 [tools]
 rust = { version = "1.100.1", profile = "minimal", components = ["rustfmt", "clippy"] }
-cargo-binstall = "1.29.0"
+cargo-binstall = "1.30.0"
 "cargo:cargo-deny" = { version = "0.22.3", depends = ["cargo-binstall", "rust"] }
 "cargo:cargo-machete" = { version = "0.10.1", depends = ["cargo-binstall", "rust"] }
 "cargo:cargo-nextest" = { version = "0.9.152", depends = ["cargo-binstall", "rust"] }
