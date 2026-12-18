@@ -12,7 +12,7 @@ rust = { version = "1.100.1", profile = "minimal", components = ["rustfmt", "cli
 cargo-binstall = "1.30.0"
 "cargo:cargo-deny" = { version = "0.22.3", depends = ["cargo-binstall", "rust"] }
 "cargo:cargo-machete" = { version = "0.10.1", depends = ["cargo-binstall", "rust"] }
-"cargo:cargo-nextest" = { version = "0.9.152", depends = ["cargo-binstall", "rust"] }
+"cargo:cargo-nextest" = { version = "0.9.154", depends = ["cargo-binstall", "rust"] }
 "cargo:cargo-release" = { version = "1.1.7", depends = ["cargo-binstall", "rust"] }
 "github:orhun/git-cliff" = "2.14.2"
 "cargo:cargo-dist" = { version = "0.34.0", depends = ["cargo-binstall", "rust"] }
