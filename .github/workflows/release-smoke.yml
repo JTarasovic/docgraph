@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-26.04
     # Ubuntu 24.04's glibc 2.39 is the oldest in a maintained LTS that meets the 2.38
     # floor, so the archive is tested where an older-glibc failure would show.
-    container: ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+    container: ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
