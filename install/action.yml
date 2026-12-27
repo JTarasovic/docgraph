@@ -33,7 +33,7 @@ runs:
 
     - name: Download, verify, and install docgraph
       id: install
-      uses: JTarasovic/actions/download-verify-install@c4ee4bb1adb121fa319a943e988137b82848d63e # v1.1.2
+      uses: JTarasovic/actions/download-verify-install@99cde59e360ed452950054fd6c8b4365f8994f84 # v1.2.2
       with:
         source-repository: JTarasovic/docgraph
         tag: ${{ inputs.version }}

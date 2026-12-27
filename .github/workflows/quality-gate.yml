@@ -29,7 +29,7 @@ jobs:
   # by .github/actionlint.yaml and .github/zizmor.yml. zizmor's ref-version-mismatch
   # audit keeps each pinned SHA's version comment truthful for Renovate.
   workflows:
-    uses: JTarasovic/actions/.github/workflows/lint.yml@c4ee4bb1adb121fa319a943e988137b82848d63e # v1.1.2
+    uses: JTarasovic/actions/.github/workflows/lint.yml@99cde59e360ed452950054fd6c8b4365f8994f84 # v1.2.2
     permissions:
       contents: read
 
