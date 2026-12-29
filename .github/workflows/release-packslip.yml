@@ -36,7 +36,7 @@ jobs:
         # resolve. `bin: docgraph` locates the executable inside each archive by name,
         # covering both the tarball's target-triple subdir and the flat zip. Platform is
         # inferred from the target-triple filenames.
-        uses: jdx/packslip@0143771ed20a611e46ce3df90b8a60655a75af0b # v1.12.2
+        uses: jdx/packslip@a7e9e3f5f813570fac1f36705974c97199b21c0e # v1.13.0
         with:
           artifacts: |
             target/distrib/*.tar.gz
