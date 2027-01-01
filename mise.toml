@@ -21,7 +21,7 @@ cargo-binstall = "1.31.0"
 "cargo:committed" = { version = "1.1.12", depends = ["cargo-binstall", "rust"] }
 # Same versions as the shared lint workflow that quality-gate.yml calls.
 actionlint = "1.7.12"
-zizmor = "1.33.1"
+zizmor = "1.34.0"
 
 [tasks.fmt]
 description = "Check Rust formatting"
